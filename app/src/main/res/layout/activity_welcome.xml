@@ -1,0 +1,67 @@
+<?xml version="1.0" encoding="utf-8"?>
+<RelativeLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    tools:context=".activity.WelcomeActivity"
+    android:background="@drawable/background">
+
+    <com.mikhaellopez.circularimageview.CircularImageView
+        android:id="@+id/civ_appLogo"
+        android:layout_width="130dp"
+        android:layout_height="130dp"
+        android:src="@drawable/app_logo"
+        android:layout_marginTop="@dimen/spacing_xlarge"
+        android:layout_centerHorizontal="true"
+        app:civ_border="true"
+        app:civ_border_color="@color/colorAccent"
+        app:civ_border_width="3dp"
+        app:civ_shadow="true"
+        app:civ_shadow_radius="1dp" />
+
+    <TextView
+        android:id="@+id/tv_welcome"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="16dp"
+        android:layout_marginEnd="16dp"
+        android:layout_marginTop="60dp"
+        android:text="@string/welcome_to"
+        android:textColor="@color/amber_50"
+        android:textSize="33sp"
+        android:textAlignment="center"
+        android:fontFamily="@font/font1"
+        android:layout_below="@id/civ_appLogo" />
+
+
+    <Button
+        android:id="@+id/loginBtn"
+        android:layout_width="match_parent"
+        android:layout_height="60dp"
+        android:layout_above="@id/signupBtn"
+        android:layout_marginStart="20dp"
+        android:layout_marginEnd="20dp"
+        android:layout_marginBottom="10dp"
+        android:textSize="20sp"
+        android:background="@drawable/btn_rounded"
+        android:textColor="@color/white"
+        android:fontFamily="@font/font2"
+        android:text="@string/log_in" />
+
+    <Button
+        android:id="@+id/signupBtn"
+        android:layout_width="match_parent"
+        android:layout_height="60dp"
+        android:text="@string/sign_up"
+        android:textColor="@color/white"
+        android:layout_marginStart="20dp"
+        android:layout_marginEnd="20dp"
+        android:textSize="20sp"
+        android:fontFamily="@font/font2"
+        android:background="@drawable/btn_rounded"
+        android:layout_alignParentBottom="true"
+        android:layout_marginBottom="50dp"/>
+
+
+</RelativeLayout>

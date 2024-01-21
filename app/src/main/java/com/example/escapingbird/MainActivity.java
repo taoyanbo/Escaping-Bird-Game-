@@ -1,0 +1,410 @@
+package com.example.escapingbird;
+
+import static com.example.escapingbird.Config.adsNetwork;
+import static com.example.escapingbird.Config.userProfile;
+
+import androidx.annotation.NonNull;
+import androidx.appcompat.app.AppCompatActivity;
+
+import android.annotation.SuppressLint;
+import android.app.AlertDialog;
+import android.content.Context;
+import android.content.DialogInterface;
+import android.content.Intent;
+import android.content.SharedPreferences;
+import android.os.Bundle;
+import android.os.Handler;
+import android.os.Looper;
+import android.util.DisplayMetrics;
+import android.util.Log;
+import android.view.View;
+import android.view.WindowManager;
+import android.widget.Button;
+import android.widget.TextView;
+import android.widget.Toast;
+
+import com.android.volley.Request;
+import com.android.volley.RequestQueue;
+import com.android.volley.Response;
+import com.android.volley.VolleyError;
+import com.android.volley.toolbox.StringRequest;
+import com.android.volley.toolbox.Volley;
+import com.applovin.mediation.MaxAd;
+import com.applovin.mediation.MaxAdListener;
+import com.applovin.mediation.MaxError;
+import com.applovin.mediation.ads.MaxAdView;
+import com.applovin.mediation.ads.MaxInterstitialAd;
+import com.applovin.sdk.AppLovinSdk;
+import com.applovin.sdk.AppLovinSdkConfiguration;
+import com.example.escapingbird.activity.AboutActivity;
+import com.example.escapingbird.activity.AchievementsActivity;
+import com.example.escapingbird.activity.FeedbackActivity;
+import com.example.escapingbird.activity.GameActivity;
+import com.example.escapingbird.activity.LatestWithActivity;
+import com.example.escapingbird.activity.LeaderboardActivity;
+import com.example.escapingbird.activity.MyWalletActivity;
+import com.example.escapingbird.game.GameView;
+import com.example.escapingbird.utils.Constants;
+import com.example.escapingbird.utils.Tools;
+import com.google.android.gms.ads.AdError;
+import com.google.android.gms.ads.AdRequest;
+import com.google.android.gms.ads.AdView;
+import com.google.android.gms.ads.FullScreenContentCallback;
+import com.google.android.gms.ads.LoadAdError;
+import com.google.android.gms.ads.MobileAds;
+import com.google.android.gms.ads.initialization.InitializationStatus;
+import com.google.android.gms.ads.initialization.OnInitializationCompleteListener;
+import com.google.android.gms.ads.interstitial.InterstitialAd;
+import com.google.android.gms.ads.interstitial.InterstitialAdLoadCallback;
+import com.ibrahimodeh.entextlib.enText;
+
+import java.util.HashMap;
+import java.util.Map;
+import java.util.concurrent.TimeUnit;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
+
+public class MainActivity extends AppCompatActivity implements MaxAdListener {
+
+    private Button shareBtn, rateBtn, aboutBtn, playBtn, withdrawalBtn, latestWithdrawalBtn, feedbackBtn, achievementsBtn, btnLeaderboard;
+    private TextView pointsTxt;
+    String email ,password;
+    SharedPreferences prefs;
+    private InterstitialAd mInterstitialAd;
+    private MaxInterstitialAd maxInterstitialAd;
+    private int retryAttempt;
+
+    @Override
+    protected void onCreate(Bundle savedInstanceState) {
+        super.onCreate(savedInstanceState);
+        this.getWindow().setFlags(WindowManager.LayoutParams.FLAG_FULLSCREEN, WindowManager.LayoutParams.FLAG_FULLSCREEN);
+        DisplayMetrics dm = new DisplayMetrics();
+        this.getWindowManager().getDefaultDisplay().getMetrics(dm);
+        Constants.SCREEN_WIDTH = dm.widthPixels;
+        Constants.SCREEN_HEIGHT = dm.heightPixels;
+        setContentView(R.layout.activity_main);
+
+        initViews(); // Initialize Views
+
+        // Showing Ads
+        if(adsNetwork.contains("admob"))
+        {
+            // Init Admob Ads
+            initAdmobAds();
+            setInterAds(); // Interstitial Ads
+        }
+        else if(adsNetwork.contains("applovin"))
+        {
+            // Init Applovin Ads
+            initApplovinAds();
+            loadMaxInterstitialAd();
+        }
+
+        prefs = getSharedPreferences("User", Context.MODE_PRIVATE);
+        email = prefs.getString("userEmail", "");
+        password = prefs.getString("userPassword", "");
+
+        // Start Button Animation
+        Tools.setAnimationBtn(this, playBtn, 1);
+        Tools.setAnimationBtn(this, rateBtn, 2);
+        Tools.setAnimationBtn(this,shareBtn, 2);
+        Tools.setAnimationBtn(this,aboutBtn, 2);
+
+
+        playBtn.setOnClickListener(v -> {
+            // show interstitial ads
+            if (adsNetwork.equals("admob"))
+            {
+                showInterstitial();
+            }
+            else if (adsNetwork.equals("applovin"))
+            {
+                showMaxInterstitialAd();
+            }
+        });
+
+        btnLeaderboard.setOnClickListener(v -> {
+            Intent intent = new Intent(MainActivity.this, LeaderboardActivity.class);
+            startActivity(intent);
+        });
+
+        withdrawalBtn.setOnClickListener(v->
+        {
+            Intent intent = new Intent(MainActivity.this, MyWalletActivity.class);
+            startActivity(intent);
+        });
+
+        latestWithdrawalBtn.setOnClickListener(v->
+        {
+            Intent intent = new Intent(MainActivity.this, LatestWithActivity.class);
+            startActivity(intent);
+        });
+
+        achievementsBtn.setOnClickListener(v->
+        {
+            Intent intent = new Intent(MainActivity.this, AchievementsActivity.class);
+            startActivity(intent);
+        });
+
+        feedbackBtn.setOnClickListener(v->
+        {
+            Intent intent = new Intent(MainActivity.this, FeedbackActivity.class);
+            startActivity(intent);
+        });
+
+        aboutBtn.setOnClickListener(v->
+        {
+            Intent intent = new Intent(MainActivity.this, AboutActivity.class);
+            startActivity(intent);
+        });
+
+        rateBtn.setOnClickListener(v->
+        {
+            Tools.rateAction(this);
+        });
+
+        shareBtn.setOnClickListener(v->
+        {
+            Tools.shareAction(this);
+        });
+
+        setVolley();
+    }
+
+    private void initViews()
+    {
+        shareBtn = findViewById(R.id.share_btn);
+        rateBtn = findViewById(R.id.rate_btn);
+        aboutBtn = findViewById(R.id.about_btn);
+        pointsTxt = findViewById(R.id.points_txt);
+        playBtn = findViewById(R.id.btn_play);
+        withdrawalBtn = findViewById(R.id.withdrawal_btn);
+        latestWithdrawalBtn = findViewById(R.id.latestWithdrawal_btn);
+        feedbackBtn = findViewById(R.id.feedback_btn);
+        achievementsBtn = findViewById(R.id.achievements_btn);
+        btnLeaderboard = findViewById(R.id.btn_leaderboard);
+    }
+
+    public void setVolley()
+    {
+        RequestQueue MyRequestQueue = Volley.newRequestQueue(this);
+        StringRequest MyStringRequest = new StringRequest(Request.Method.POST, userProfile, new Response.Listener<String>() {
+            @Override
+            public void onResponse(String response) {
+                Pattern pattern = Pattern.compile("M1(.*?)M2");
+                Matcher matcher = pattern.matcher(response);
+
+                if (matcher.find())
+                {
+                    pointsTxt.setText(String.valueOf(matcher.group(1)));
+                }
+                if (response.contains(enText.encText("3-81-80-86-67-69-86-93-79-71")))
+                {
+                    finish();
+                    Toast.makeText(MainActivity.this, enText.encText("-82-78-71-67-85-71-93-69-81-80-86-67-69-86-93-79-71-93-72-81-84-93-86-74-75-85-93-71-84-84-81-84"), Toast.LENGTH_LONG).show();
+                }
+                if (response.equals("0"))
+                {
+                    Tools.customDialog(MainActivity.this, getString(R.string.account_blocked), getString(R.string.account_blocked_msg));
+                }
+                if (response.equals(enText.encText("-14-81-86-93-22-71-84-75-72-75-71-70")))
+                {
+                    Tools.customDialog(MainActivity.this, enText.encText("-14-81-86-93-22-71-84-75-72-75-71-70"), enText.encText("-25-81-87-84-93-1-82-82-93-75-85-93-14-81-86-93-22-71-84-75-72-75-71-70-29-93-91-81-87-93-79-87-85-86-93-88-71-84-75-72-91-93-75-86-93-72-84-81-79-93-91-81-87-84-93-67-70-79-75-80-93-82-67-80-71-78-30"));
+                }
+            }
+        }, new Response.ErrorListener() {
+            @Override
+            public void onErrorResponse(VolleyError error) {
+                //This code is executed if there is an error.
+                Toast.makeText(MainActivity.this, "error: " + error.getMessage(), Toast.LENGTH_LONG).show();
+            }
+        }) {
+            protected Map<String, String> getParams() {
+                Map<String, String> MyData = new HashMap<String, String>();
+                MyData.put("email", email);
+                MyData.put("password", password);
+                return MyData;
+            }
+        };
+
+        MyRequestQueue.add(MyStringRequest);
+    }
+
+
+    boolean doubleBackToExitPressedOnce = false;
+
+    @Override
+    public void onBackPressed() {
+        if (doubleBackToExitPressedOnce) {
+            super.onBackPressed();
+
+            finishAffinity();
+            System.exit(0);
+            return;
+        }
+
+        this.doubleBackToExitPressedOnce = true;
+        Toast.makeText(this, getString(R.string.press_back_exit), Toast.LENGTH_SHORT).show();
+
+        new Handler(Looper.getMainLooper()).postDelayed(new Runnable() {
+
+            @Override
+            public void run() {
+                doubleBackToExitPressedOnce = false;
+            }
+        }, 2000);
+    }
+
+
+    private void initAdmobAds()
+    {
+        MobileAds.initialize(this, initializationStatus -> {
+        });
+        AdView mAdView = findViewById(R.id.adView);
+        @SuppressLint("VisibleForTests")
+        AdRequest adRequest = new AdRequest.Builder().build();
+        mAdView.loadAd(adRequest);
+    }
+
+    private void setInterAds()
+    {
+        AdRequest adRequest = new AdRequest.Builder().build();
+
+        InterstitialAd.load(this,getString(R.string.admob_interstitial_id), adRequest,
+                new InterstitialAdLoadCallback() {
+                    @Override
+                    public void onAdLoaded(@NonNull InterstitialAd interstitialAd) {
+                        // The mInterstitialAd reference will be null until
+                        // an ad is loaded.
+                        mInterstitialAd = interstitialAd;
+                        Log.i("TAG", "onAdLoaded");
+
+                        mInterstitialAd.setFullScreenContentCallback(new FullScreenContentCallback(){
+                            @Override
+                            public void onAdDismissedFullScreenContent() {
+                                // Called when fullscreen content is dismissed.
+                                Log.d("TAG", "The ad was dismissed.");
+                                Intent intent = new Intent(MainActivity.this, GameActivity.class);
+                                startActivity(intent);
+                                finish();
+                            }
+
+                            @Override
+                            public void onAdFailedToShowFullScreenContent(AdError adError) {
+                                // Called when fullscreen content failed to show.
+                                Log.d("TAG", "The ad failed to show.");
+                            }
+
+                            @Override
+                            public void onAdShowedFullScreenContent() {
+                                mInterstitialAd = null;
+                                Log.d("TAG", "The ad was shown.");
+                            }
+                        });
+                    }
+
+                    @Override
+                    public void onAdFailedToLoad(@NonNull LoadAdError loadAdError) {
+                        // Handle the error
+                        Log.i("TAG", loadAdError.getMessage());
+                        mInterstitialAd = null;
+                    }
+                });
+    }
+
+
+    private void showInterstitial() {
+
+        if (mInterstitialAd != null) {
+            mInterstitialAd.show(this);
+        } else {
+            Intent intent = new Intent(MainActivity.this , GameActivity.class);
+            startActivity(intent);
+            finish();
+        }
+    }
+
+    private void initApplovinAds()
+    {
+        // Applovin Ads
+        AppLovinSdk.getInstance( this ).setMediationProvider( "max" );
+        AppLovinSdk.initializeSdk( this, new AppLovinSdk.SdkInitializationListener() {
+            @Override
+            public void onSdkInitialized(final AppLovinSdkConfiguration configuration)
+            {
+                // AppLovin SDK is initialized, start loading ads
+                showMaxBannerAd();
+            }
+        } );
+    }
+
+    private void showMaxBannerAd()
+    {
+        MaxAdView maxBannerAdView = findViewById(R.id.MaxAdView);
+        maxBannerAdView.loadAd();
+    }
+
+    private void showMaxInterstitialAd()
+    {
+        if ( maxInterstitialAd.isReady() )
+        {
+            maxInterstitialAd.showAd();
+        }
+    }
+
+    public void loadMaxInterstitialAd(){
+        maxInterstitialAd = new MaxInterstitialAd( getString(R.string.appLovin_interstitial_id), this );
+        maxInterstitialAd.setListener( this );
+
+        maxInterstitialAd.loadAd();
+    }
+
+    // MAX Ad Listener
+    @Override
+    public void onAdLoaded(final MaxAd maxAd)
+    {
+        retryAttempt = 0;
+    }
+
+    @Override
+    public void onAdLoadFailed(final String adUnitId, final MaxError error)
+    {
+        retryAttempt++;
+        long delayMillis = TimeUnit.SECONDS.toMillis( (long) Math.pow( 2, Math.min( 6, retryAttempt ) ) );
+
+        new Handler().postDelayed(new Runnable()
+        {
+            @Override
+            public void run()
+            {
+                maxInterstitialAd.loadAd();
+            }
+        }, delayMillis );
+        // Toast.makeText(getApplicationContext(), "onAdLoadFailed: " + error.getMessage(), Toast.LENGTH_LONG).show();
+    }
+
+    @Override
+    public void onAdDisplayFailed(final MaxAd maxAd, final MaxError error)
+    {
+        // Toast.makeText(getApplicationContext(), "onAdLoadFailed: " + error.getMessage(), Toast.LENGTH_LONG).show();
+        // Interstitial ad failed to display. We recommend loading the next ad
+        maxInterstitialAd.loadAd();
+    }
+
+    @Override
+    public void onAdDisplayed(final MaxAd maxAd) {
+    }
+
+    @Override
+    public void onAdClicked(final MaxAd maxAd) {}
+
+    @Override
+    public void onAdHidden(final MaxAd maxAd)
+    {
+        // Interstitial ad is hidden. Pre-load the next ad
+        //maxInterstitialAd.loadAd();
+        Intent intent = new Intent(MainActivity.this, GameActivity.class);
+        startActivity(intent);
+        finish();
+    }
+}

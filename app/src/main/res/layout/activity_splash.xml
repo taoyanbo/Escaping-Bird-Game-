@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<RelativeLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    tools:context=".activity.SplashActivity"
+    android:background="@drawable/background">
+
+
+    <ImageView
+        android:id="@+id/app_logo"
+        android:layout_width="160dp"
+        android:layout_height="160dp"
+        android:layout_centerInParent="true"
+        android:src="@drawable/bird_char"
+        tools:ignore="ContentDescription" />
+
+    <TextView
+        android:id="@+id/textApp"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="@string/app_name"
+        android:layout_below="@id/app_logo"
+        android:layout_centerHorizontal="true"
+        android:textSize="27sp"
+        android:textColor="@color/white"
+        android:fontFamily="@font/font1"
+        android:layout_marginTop="10dp"/>
+
+    <include
+        layout="@layout/no_internet"
+        android:visibility="invisible" />
+
+</RelativeLayout>
