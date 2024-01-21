@@ -23,7 +23,7 @@ public class Config {
     public static final String userWithdrawal = websiteUrl + "/api/withdrawal.php";
     public static final String userRegister = websiteUrl + "/api/register.php";
     public static final String userPointsUrl = websiteUrl + "/api/points.php" ;
-    public static final String payLatest = websiteUrl + "/api/latestWithdrawal.json";
+    public static final String payLatest = websiteUrl + "/api/withdrawHistory.php";
     public static final String appSettingsUrl = websiteUrl + "/api/App-Settings.php";
     public static final String userAchievementsUrl = websiteUrl + "/api/achievements.php";
     public static final String appUpdate = websiteUrl + "/api/appUpdate.php";

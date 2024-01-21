@@ -9,6 +9,8 @@ import androidx.recyclerview.widget.GridLayoutManager;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
+import android.content.Context;
+import android.content.SharedPreferences;
 import android.os.Bundle;
 import android.util.DisplayMetrics;
 import android.view.View;
@@ -32,9 +34,13 @@ import org.json.JSONArray;
 import org.json.JSONException;
 import org.json.JSONObject;
 
+import java.net.URLEncoder;
+import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.Comparator;
+import java.util.HashMap;
+import java.util.Map;
 
 public class LatestWithActivity extends AppCompatActivity {
 
@@ -43,6 +49,8 @@ public class LatestWithActivity extends AppCompatActivity {
     private PayListAdapter mAdapter;
     private ProgressBar progressBar;
 
+    SharedPreferences prefs;
+    String userEmail;
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
@@ -63,6 +71,8 @@ public class LatestWithActivity extends AppCompatActivity {
 
         setProgressBar(View.VISIBLE);
 
+        prefs = this.getSharedPreferences("User", Context.MODE_PRIVATE);
+        userEmail = prefs.getString("userEmail", "");
 
         getServerData();
     }
@@ -80,21 +90,29 @@ public class LatestWithActivity extends AppCompatActivity {
 
     private void getServerData() {
 
-        String urlGetServerData = payLatest;
-        System.out.print(urlGetServerData);
-        JsonObjectRequest jsonObjectRequest = new JsonObjectRequest(Request.Method.GET, urlGetServerData,null,
-                new Response.Listener<JSONObject>() {
-                    @Override
-                    public void onResponse(JSONObject response) {
-                        setProgressBar(View.GONE);
-                        try {
-                            Gson gson = new Gson();
-                            JSONArray jsonArray = response.getJSONArray("latest");
 
-                            for (int p = 0; p <jsonArray.length(); p++){
-                                JSONObject jsonObject = jsonArray.getJSONObject(p);
-                                PayListModel data = gson.fromJson(String.valueOf(jsonObject), PayListModel.class);
-                                dataArrayList.add(data);
+
+        //JSONObject jsonParams = new JSONObject();
+        try {
+            String urlGetServerData = payLatest + "?email=" + URLEncoder.encode(userEmail);
+            System.out.print(urlGetServerData);
+
+           // jsonParams.put("email", userEmail);
+            JsonObjectRequest jsonObjectRequest = new JsonObjectRequest(Request.Method.GET, urlGetServerData, null,
+                    new Response.Listener<JSONObject>() {
+                        @Override
+                        public void onResponse(JSONObject response) {
+                            setProgressBar(View.GONE);
+                            try {
+                                Gson gson = new Gson();
+                                JSONArray jsonArray = response.getJSONArray("history");
+
+                                for (int p = 0; p < jsonArray.length(); p++) {
+                                    JSONObject jsonObject = jsonArray.getJSONObject(p);
+                                    PayListModel data = gson.fromJson(String.valueOf(jsonObject), PayListModel.class);
+                                    dataArrayList.add(data);
+
+                                /*
                                 Collections.sort(dataArrayList, new Comparator<PayListModel>() {
                                     @Override
                                     public int compare(PayListModel lhs, PayListModel rhs) {
@@ -103,23 +121,28 @@ public class LatestWithActivity extends AppCompatActivity {
                                         return price2.compareTo(price1);
                                     }
                                 });
-                            }
-                            mAdapter = new PayListAdapter(LatestWithActivity.this, dataArrayList);
-                            recyclerView.setAdapter(mAdapter);
 
-                        } catch (JSONException e) {
-                            e.printStackTrace();
+                                 */
+                                }
+                                mAdapter = new PayListAdapter(LatestWithActivity.this, dataArrayList);
+                                recyclerView.setAdapter(mAdapter);
+
+                            } catch (JSONException e) {
+                                e.printStackTrace();
+                            }
                         }
-                    }
-                },
-                new Response.ErrorListener() {
-                    @Override
-                    public void onErrorResponse(VolleyError error) {
-                        System.out.println(error.toString());
-                    }
-                });
-        RequestQueue requestQueue = Volley.newRequestQueue(this);
-        requestQueue.add(jsonObjectRequest);
+                    },
+                    new Response.ErrorListener() {
+                        @Override
+                        public void onErrorResponse(VolleyError error) {
+                            System.out.println(error.toString());
+                        }
+                    });
+            RequestQueue requestQueue = Volley.newRequestQueue(this);
+            requestQueue.add(jsonObjectRequest);
+        } catch(Exception e){
+           // return new String("Exception: " + e.getMessage());
+        }
     }
 
     private void setProgressBar(int view)
