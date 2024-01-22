@@ -88,7 +88,8 @@ public class SplashActivity extends AppCompatActivity {
         new Handler().postDelayed(() ->
         {
             if (isConnectingToInternet(SplashActivity.this)) {
-                new SendRequest().execute();
+                //new SendRequest().execute();
+                getTheData();
             } else {
                 showNoInterNet();
             }
@@ -238,7 +239,7 @@ public class SplashActivity extends AppCompatActivity {
                 getTheData();
             }
             else {
-                showDialogNewUpdate();
+                //showDialogNewUpdate();
             }
         }
     }
@@ -267,41 +268,5 @@ public class SplashActivity extends AppCompatActivity {
         return result.toString();
     }
 
-    private void showDialogNewUpdate()
-    {
-        AlertDialog.Builder build = new AlertDialog.Builder(SplashActivity.this);
-        build.setIcon(R.drawable.ic_update);
-        build.setTitle(getString(R.string.new_version));
-        build.setMessage(getString(R.string.new_update_msg));
 
-        build.setCancelable(false);
-
-        build.setPositiveButton(getString(R.string.close), new DialogInterface.OnClickListener(){
-            @Override
-            public void onClick(DialogInterface dialog, int which){
-                dialog.cancel();
-                finish();
-                System.exit(0);
-            }
-        });
-
-        build.setNegativeButton(getString(R.string.update), new DialogInterface.OnClickListener(){
-            @Override
-            public void onClick(DialogInterface dialog, int which){
-                dialog.cancel();
-                finish();
-                try {
-                    Uri uri = Uri.parse("market://details?id=" + getPackageName());
-                    Intent goToMarket = new Intent(Intent.ACTION_VIEW, uri);
-                    startActivity(goToMarket);
-                } catch (ActivityNotFoundException e) {
-                    startActivity(new Intent(Intent.ACTION_VIEW,
-                            Uri.parse("http://play.google.com/store/apps/details?id=" + getPackageName())));
-                }
-            }
-        });
-
-        AlertDialog olustur = build.create();
-        olustur.show();
-    }
 }

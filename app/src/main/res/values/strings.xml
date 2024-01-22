@@ -1,12 +1,12 @@
 <resources>
     <!-- Game Name -->
-    <string name="app_name">Escaping Bird Game</string>
+    <string name="app_name">Cash Bird</string>
 
     <!-- Toolbar Strings -->
     <string name="toolbar_about">About Game</string>
     <string name="toolbar_feedback">FeedBack</string>
     <string name="toolbar_profile">My Profile</string>
-    <string name="toolbar_latest_withdrawal">Latest Withdrawal</string>
+    <string name="toolbar_latest_withdrawal">Reward History</string>
     <string name="toolbar_withdrawal">Withdrawal</string>
     <string name="toolbar_login">Login</string>
     <string name="toolbar_signup">Signup</string>
@@ -51,11 +51,11 @@
     <string name="developer_by">Developer by Ibrahim</string>
 
     <!-- About -->
-    <string name="about_app_name">Flying Bird Game</string>
+    <string name="about_app_name">Cash Bird Game</string>
     <string name="about_website">Our Website</string>
     <string name="about_terms">Terms and Conditions</string>
     <string name="version">version</string>
-    <string name="developed_by">Developed by Ibrahim Odeh</string>
+    <string name="developed_by">Developed by APP GALLERIES</string>
 
     <!-- Achievement Activity -->
     <string name="achievement_1">The Rocket</string>

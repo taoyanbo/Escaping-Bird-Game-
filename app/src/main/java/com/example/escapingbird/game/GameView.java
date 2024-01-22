@@ -27,13 +27,13 @@ public class GameView extends View {
     Rect rectBackground, rectGround;
     Context context;
     Handler handler;
-    final long UPDATE_MILLIS = 30; // 30 milliseconds
+    long UPDATE_MILLIS = 30; // 30 milliseconds
     Runnable runnable;
     Paint textPaint = new Paint();
     Paint healthPaint = new Paint();
     float TEXT_SIZE = 120;
     int points = 0; // points
-    int lift = 3; // 3 lives
+    int lift = 2; // 2 lives
     static int dWidth, dHeight; // device width and height
     Random random; // random number
     float birdX, birdY; // turtle x and y
@@ -42,7 +42,8 @@ public class GameView extends View {
     ArrayList<Spike> spikes; // array list of spikes
     ArrayList<Explosion> explosions; // array list of explosions
 
-
+    final int min_points = 1;
+    final int max_points = 10;
     @SuppressLint("HandlerLeak")
     public GameView(Context context) {
         super(context);
@@ -107,7 +108,9 @@ public class GameView extends View {
 
             if (spikes.get(i).spikeY + spikes.get(i).getSpikeHeight() >= dHeight - ground.getHeight())
             {
-                points += 10; // increase points
+                int random = new Random().nextInt((max_points - min_points) + 1) + min_points;
+
+                points += random; // increase points
                 @SuppressLint("DrawAllocation")
                 Explosion explosion = new Explosion(context);
                 explosion.explosionX = spikes.get(i).spikeX; // set explosion x
@@ -147,16 +150,22 @@ public class GameView extends View {
             }
     }
         // draw lives
+        /*
         if(lift == 2)
         {
             healthPaint.setColor(Color.YELLOW); // set color to yellow
-        }else if(lift == 1)
+        }else
+        */
+        if(lift == 1)
         {
             healthPaint.setColor(Color.RED); // set color to red
         }
-        canvas.drawRect(dWidth - 200,30,dWidth-200+60*lift,80, healthPaint); // draw lives
+        canvas.drawRect(dWidth - 200,30,dWidth-200+90*lift,80, healthPaint); // draw lives
         canvas.drawText("" + points,20, TEXT_SIZE, textPaint); // draw points
-
+        if (points > 2000)
+            UPDATE_MILLIS = 20;
+        else if (points > 1000)
+            UPDATE_MILLIS = 25;
         handler.postDelayed(runnable,UPDATE_MILLIS); // post runnable
     }
 
