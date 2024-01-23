@@ -5,6 +5,8 @@ import static com.example.escapingbird.Config.userProfile;
 
 import androidx.annotation.NonNull;
 import androidx.appcompat.app.AppCompatActivity;
+import androidx.core.app.ActivityCompat;
+import androidx.core.content.ContextCompat;
 
 import android.annotation.SuppressLint;
 import android.app.AlertDialog;
@@ -13,6 +15,7 @@ import android.content.Context;
 import android.content.DialogInterface;
 import android.content.Intent;
 import android.content.SharedPreferences;
+import android.content.pm.PackageManager;
 import android.net.Uri;
 import android.os.Bundle;
 import android.os.Handler;
@@ -65,6 +68,8 @@ import com.google.android.gms.ads.initialization.OnInitializationCompleteListene
 import com.google.android.gms.ads.interstitial.InterstitialAd;
 import com.google.android.gms.ads.interstitial.InterstitialAdLoadCallback;
 import com.ibrahimodeh.entextlib.enText;
+import com.sanojpunchihewa.updatemanager.UpdateManager;
+import com.sanojpunchihewa.updatemanager.UpdateManagerConstant;
 
 import java.util.HashMap;
 import java.util.Map;
@@ -82,6 +87,7 @@ public class MainActivity extends AppCompatActivity  {
   //  private InterstitialAd mInterstitialAd;
 
     MediationManager adManager;
+    UpdateManager mUpdateManager;
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
@@ -94,12 +100,24 @@ public class MainActivity extends AppCompatActivity  {
 
         initViews(); // Initialize Views
 
+        mUpdateManager = UpdateManager.Builder(this).mode(UpdateManagerConstant.IMMEDIATE);
+        // Call start() to check for updates and install them
+        mUpdateManager.start();
 
         // Init Admob Ads
         adManager = Objects.requireNonNull(App.adManager);
         initAdmobAds();
         setInterAds(); // Interstitial Ads
 
+        if (ContextCompat.checkSelfPermission(this,
+                android.Manifest.permission.ACCESS_COARSE_LOCATION)
+                != PackageManager.PERMISSION_GRANTED) {
+
+            // No explanation needed, we can request the permission.
+            ActivityCompat.requestPermissions(this,
+                    new String[]{android.Manifest.permission.ACCESS_COARSE_LOCATION},
+                    100);
+        }
 
        // createBanner(adManager);
        // createInterstitial(adManager);
@@ -256,7 +274,11 @@ public class MainActivity extends AppCompatActivity  {
         }, 2000);
     }
 
+    @Override
 
+    public void onRequestPermissionsResult(int requestCode, String[] permissions, int[] grantResults) {
+        super.onRequestPermissionsResult(requestCode,permissions,grantResults);
+    }
     private void initAdmobAds()
     {
         /*
