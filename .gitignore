@@ -28,3 +28,6 @@ google-services.json
 
 # Android Profiling
 *.hprof
+.safedk/hashes.safedk
+.safedk/plugin.properties
+*.safedk
