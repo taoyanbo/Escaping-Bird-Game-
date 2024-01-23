@@ -40,6 +40,12 @@ import com.applovin.mediation.ads.MaxAdView;
 import com.applovin.mediation.ads.MaxInterstitialAd;
 import com.applovin.sdk.AppLovinSdk;
 import com.applovin.sdk.AppLovinSdkConfiguration;
+import com.cleversolutions.ads.AdCallback;
+import com.cleversolutions.ads.AdPaidCallback;
+import com.cleversolutions.ads.AdStatusHandler;
+import com.cleversolutions.ads.MediationManager;
+import com.cleversolutions.ads.android.CASBannerView;
+import com.example.escapingbird.App;
 import com.example.escapingbird.MainActivity;
 import com.example.escapingbird.R;
 import com.example.escapingbird.utils.Constants;
@@ -73,24 +79,25 @@ import java.nio.charset.StandardCharsets;
 import java.util.HashMap;
 import java.util.Iterator;
 import java.util.Map;
+import java.util.Objects;
 import java.util.concurrent.TimeUnit;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 import javax.net.ssl.HttpsURLConnection;
 
-public class GameOverActivity extends AppCompatActivity implements MaxAdListener {
+public class GameOverActivity extends AppCompatActivity  {
     TextView txtScoreOver, txtBestScore;
     Button playAgain, goHome;
     SharedPreferences sharedPreferences;
     int bestScore, points;
-    private RewardedAd mRewardedAd;
+  //  private RewardedAd mRewardedAd;
     private String email, password;
     SharedPreferences prefs;
-    private InterstitialAd mInterstitialAd;
-    private MaxInterstitialAd maxInterstitialAd;
-    private int retryAttempt;
-
+   // private InterstitialAd mInterstitialAd;
+   // private MaxInterstitialAd maxInterstitialAd;
+   // private int retryAttempt;
+    MediationManager adManager;
     @SuppressLint("SetTextI18n")
     @Override
     protected void onCreate(@Nullable Bundle savedInstanceState) {
@@ -105,21 +112,14 @@ public class GameOverActivity extends AppCompatActivity implements MaxAdListener
         // init views
         initViews();
 
-        // Showing Ads
-        if(adsNetwork.contains("admob"))
-        {
+        adManager = Objects.requireNonNull(App.adManager);
             // Init Admob Ads
-            initAdmobAds();
+          //  initAdmobAds();
             setBannerAds();
-            setInterAds();
-            setRewardedAd();
-        }
-        else if(adsNetwork.contains("applovin"))
-        {
-            // Init Applovin Ads
-            initApplovinAds();
-            loadMaxInterstitialAd();
-        }
+          //  setInterAds();
+           // setRewardedAd();
+
+
 
         prefs = this.getSharedPreferences("User", Context.MODE_PRIVATE);
         email = prefs.getString("userEmail", "");
@@ -136,13 +136,11 @@ public class GameOverActivity extends AppCompatActivity implements MaxAdListener
         });
 
         goHome.setOnClickListener(v ->{
-            Tools.goToActivity(getApplicationContext(), MainActivity.class);
+          //  Tools.goToActivity(getApplicationContext(), MainActivity.class);
 
-            if (adsNetwork.equals("admob")) {
+           // if (adsNetwork.equals("admob")) {
                 showInterstitial();
-            } else if (adsNetwork.equals("applovin")) {
-                showMaxInterstitialAd();
-            }
+          //  }
         });
 
         checkAchievements();
@@ -170,61 +168,19 @@ public class GameOverActivity extends AppCompatActivity implements MaxAdListener
 
     private void setBannerAds()
     {
-        // Init Admob Ads
-        MobileAds.initialize(this, new OnInitializationCompleteListener() {
-            @Override
-            public void onInitializationComplete(InitializationStatus initializationStatus) {
-            }
-        });
+        /*
         AdView mAdView = findViewById(R.id.adView);
         AdRequest adRequest = new AdRequest.Builder().build();
         mAdView.loadAd(adRequest);
-    }
 
-    private void setRewardedAd() {
-        AdRequest adRequest = new AdRequest.Builder().build();
-
-        RewardedAd.load(this, getString(R.string.admob_reward_id),
-                adRequest, new RewardedAdLoadCallback() {
-                    @Override
-                    public void onAdFailedToLoad(@NonNull LoadAdError loadAdError) {
-                        // Handle the error.
-                        Log.d("TAG", loadAdError.getMessage());
-                        mRewardedAd = null;
-                    }
-
-                    @Override
-                    public void onAdLoaded(@NonNull RewardedAd rewardedAd) {
-                        mRewardedAd = rewardedAd;
-                        Log.d("TAG", "Ad was loaded.");
-
-                        mRewardedAd.setFullScreenContentCallback(new FullScreenContentCallback() {
-                            @Override
-                            public void onAdShowedFullScreenContent() {
-                                // Called when ad is shown.
-                                Log.d("TAG", "Ad was shown.");
-                            }
-
-                            @Override
-                            public void onAdFailedToShowFullScreenContent(AdError adError) {
-                                // Called when ad fails to show.
-                                Log.d("TAG", "Ad failed to show.");
-                            }
-
-                            @Override
-                            public void onAdDismissedFullScreenContent() {
-                                // Called when ad is dismissed.
-                                // Set the ad reference to null so you don't show the ad a second time.
-                                Log.d("TAG", "Ad was dismissed.");
-                                mRewardedAd = null;
-                            }
-                        });
-                    }
-                });
+         */
+        CASBannerView bannerView = findViewById(R.id.bannerView);
+        bannerView.setManager(adManager);
     }
 
     private void showRewardsAs()
     {
+        /*
         if (mRewardedAd != null) {
             Activity activityContext = GameOverActivity.this;
             mRewardedAd.show(activityContext, new OnUserEarnedRewardListener() {
@@ -237,6 +193,38 @@ public class GameOverActivity extends AppCompatActivity implements MaxAdListener
         } else {
             Log.d("TAG", "The rewarded ad wasn't ready yet.");
         }
+
+         */
+        AdCallback callback = new AdCallback() {
+            @Override
+            public void onShown(@NonNull AdStatusHandler ad) {
+                // Called when ad is shown.
+            }
+
+            @Override
+            public void onShowFailed(@NonNull String message) {
+                // Called when ad fails to show.
+            }
+
+            @Override
+            public void onClicked() {
+                // Called when a click is recorded for an ad.
+            }
+
+            @Override
+            public void onComplete() {
+                // Called when ad is completed
+                Log.d("Sample", "The user earned the reward.");
+            }
+
+            @Override
+            public void onClosed() {
+                // Called when ad is dismissed
+            }
+        };
+
+        if (adManager.isRewardedAdReady())
+            adManager.showRewardedAd(GameOverActivity.this, callback);
     }
 
 
@@ -311,8 +299,6 @@ public class GameOverActivity extends AppCompatActivity implements MaxAdListener
 
             if (adsNetwork.equals("admob")) {
                 showRewardsAs();
-            } else if (adsNetwork.equals("applovin")) {
-                showMaxInterstitialAd();
             }
 
             closeProgressBar();
@@ -533,146 +519,56 @@ public class GameOverActivity extends AppCompatActivity implements MaxAdListener
         Tools.goToActivity(getApplicationContext(), MainActivity.class);
     }
 
-    private void setInterAds() {
-        AdRequest adRequest = new AdRequest.Builder().build();
-
-        InterstitialAd.load(this, getString(R.string.admob_interstitial_id), adRequest,
-                new InterstitialAdLoadCallback() {
-                    @Override
-                    public void onAdLoaded(@NonNull InterstitialAd interstitialAd) {
-                        // The mInterstitialAd reference will be null until
-                        // an ad is loaded.
-                        mInterstitialAd = interstitialAd;
-                        Log.i("TAG", "onAdLoaded");
-
-                        mInterstitialAd.setFullScreenContentCallback(new FullScreenContentCallback() {
-                            @Override
-                            public void onAdDismissedFullScreenContent() {
-                                // Called when fullscreen content is dismissed.
-                                Log.d("TAG", "The ad was dismissed.");
-                            }
-
-                            @Override
-                            public void onAdFailedToShowFullScreenContent(AdError adError) {
-                                // Called when fullscreen content failed to show.
-                                Log.d("TAG", "The ad failed to show.");
-                            }
-
-                            @Override
-                            public void onAdShowedFullScreenContent() {
-                                mInterstitialAd = null;
-                                Log.d("TAG", "The ad was shown.");
-                            }
-                        });
-                    }
-
-                    @Override
-                    public void onAdFailedToLoad(@NonNull LoadAdError loadAdError) {
-                        // Handle the error
-                        Log.i("TAG", loadAdError.getMessage());
-                        mInterstitialAd = null;
-                    }
-                });
-    }
 
 
     private void showInterstitial() {
 
-        if (mInterstitialAd != null) {
-            mInterstitialAd.show(this);
-        } else {
-            //Toast.makeText(this, "Ad did not load, try again later", Toast.LENGTH_LONG).show();
+        AdCallback contentCallback = new AdPaidCallback() {
+            @Override
+            public void onShown(@NonNull AdStatusHandler adStatusHandler) {
+
+            }
+
+            @Override
+            public void onAdRevenuePaid(@NonNull AdStatusHandler adStatusHandler) {
+
+            }
+
+            @Override
+            public void onShowFailed(@NonNull String s) {
+                //Toast.makeText(MainActivity.this, getString(R.string.no_ad_available),Toast.LENGTH_LONG).show();
+                Tools.goToActivity(getApplicationContext(), MainActivity.class);
+            }
+
+            @Override
+            public void onClicked() {
+
+            }
+
+            @Override
+            public void onComplete() {
+
+            }
+
+            @Override
+            public void onClosed() {
+                //Intent intent = new Intent(MainActivity.this , GameActivity.class);
+                //startActivity(intent);
+                //finish();
+                Tools.goToActivity(getApplicationContext(), MainActivity.class);
+            }
+        };
+
+        if (adManager.isInterstitialReady())
+            adManager.showInterstitial(this, contentCallback);
+        else {
+            Tools.goToActivity(getApplicationContext(), MainActivity.class);
         }
     }
 
-    private void initApplovinAds()
-    {
-        // Applovin Ads
-        AppLovinSdk.getInstance( this ).setMediationProvider( "max" );
-        AppLovinSdk.initializeSdk( this, new AppLovinSdk.SdkInitializationListener() {
-            @Override
-            public void onSdkInitialized(final AppLovinSdkConfiguration configuration)
-            {
-                // AppLovin SDK is initialized, start loading ads
-                ShowMaxBannerAd();
-            }
-        } );
-    }
 
-    private void ShowMaxBannerAd()
-    {
-        MaxAdView maxBannerAdView = findViewById(R.id.MaxAdView);
-        maxBannerAdView.loadAd();
-    }
 
-    private void initAdmobAds()
-    {
-        MobileAds.initialize(this, initializationStatus -> {
-        });
-        AdView mAdView = findViewById(R.id.adView);
-        @SuppressLint("VisibleForTests")
-        AdRequest adRequest = new AdRequest.Builder().build();
-        mAdView.loadAd(adRequest);
-    }
 
-    private void showMaxInterstitialAd()
-    {
-        if ( maxInterstitialAd.isReady() )
-        {
-            maxInterstitialAd.showAd();
-        }
-    }
 
-    public void loadMaxInterstitialAd(){
-        maxInterstitialAd = new MaxInterstitialAd( getString(R.string.appLovin_interstitial_id), this );
-        maxInterstitialAd.setListener( this );
 
-        maxInterstitialAd.loadAd();
-    }
-
-    // MAX Ad Listener
-    @Override
-    public void onAdLoaded(final MaxAd maxAd)
-    {
-        retryAttempt = 0;
-    }
-
-    @Override
-    public void onAdLoadFailed(final String adUnitId, final MaxError error)
-    {
-        retryAttempt++;
-        long delayMillis = TimeUnit.SECONDS.toMillis( (long) Math.pow( 2, Math.min( 6, retryAttempt ) ) );
-
-        new Handler().postDelayed(new Runnable()
-        {
-            @Override
-            public void run()
-            {
-                maxInterstitialAd.loadAd();
-            }
-        }, delayMillis );
-        // Toast.makeText(getApplicationContext(), "onAdLoadFailed: " + error.getMessage(), Toast.LENGTH_LONG).show();
-    }
-
-    @Override
-    public void onAdDisplayFailed(final MaxAd maxAd, final MaxError error)
-    {
-        // Toast.makeText(getApplicationContext(), "onAdLoadFailed: " + error.getMessage(), Toast.LENGTH_LONG).show();
-        // Interstitial ad failed to display. We recommend loading the next ad
-        maxInterstitialAd.loadAd();
-    }
-
-    @Override
-    public void onAdDisplayed(final MaxAd maxAd) {
-    }
-
-    @Override
-    public void onAdClicked(final MaxAd maxAd) {}
-
-    @Override
-    public void onAdHidden(final MaxAd maxAd)
-    {
-        // Interstitial ad is hidden. Pre-load the next ad
-        maxInterstitialAd.loadAd();
-    }
 }
