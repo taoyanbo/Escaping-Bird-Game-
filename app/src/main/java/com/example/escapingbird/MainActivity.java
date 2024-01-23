@@ -38,6 +38,11 @@ import com.applovin.mediation.ads.MaxAdView;
 import com.applovin.mediation.ads.MaxInterstitialAd;
 import com.applovin.sdk.AppLovinSdk;
 import com.applovin.sdk.AppLovinSdkConfiguration;
+import com.cleversolutions.ads.AdCallback;
+import com.cleversolutions.ads.AdPaidCallback;
+import com.cleversolutions.ads.AdStatusHandler;
+import com.cleversolutions.ads.MediationManager;
+import com.cleversolutions.ads.android.CASBannerView;
 import com.example.escapingbird.activity.AboutActivity;
 import com.example.escapingbird.activity.AchievementsActivity;
 import com.example.escapingbird.activity.FeedbackActivity;
@@ -63,20 +68,20 @@ import com.ibrahimodeh.entextlib.enText;
 
 import java.util.HashMap;
 import java.util.Map;
+import java.util.Objects;
 import java.util.concurrent.TimeUnit;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
-public class MainActivity extends AppCompatActivity implements MaxAdListener {
+public class MainActivity extends AppCompatActivity  {
 
     private Button shareBtn, rateBtn, aboutBtn, playBtn, withdrawalBtn, latestWithdrawalBtn, feedbackBtn, achievementsBtn, btnLeaderboard;
     private TextView pointsTxt;
     String email ,password;
     SharedPreferences prefs;
-    private InterstitialAd mInterstitialAd;
-    private MaxInterstitialAd maxInterstitialAd;
-    private int retryAttempt;
+  //  private InterstitialAd mInterstitialAd;
 
+    MediationManager adManager;
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
@@ -89,19 +94,16 @@ public class MainActivity extends AppCompatActivity implements MaxAdListener {
 
         initViews(); // Initialize Views
 
-        // Showing Ads
-        if(adsNetwork.contains("admob"))
-        {
-            // Init Admob Ads
-            initAdmobAds();
-            setInterAds(); // Interstitial Ads
-        }
-        else if(adsNetwork.contains("applovin"))
-        {
-            // Init Applovin Ads
-            initApplovinAds();
-            loadMaxInterstitialAd();
-        }
+
+        // Init Admob Ads
+        adManager = Objects.requireNonNull(App.adManager);
+        initAdmobAds();
+        setInterAds(); // Interstitial Ads
+
+
+       // createBanner(adManager);
+       // createInterstitial(adManager);
+
 
         prefs = getSharedPreferences("User", Context.MODE_PRIVATE);
         email = prefs.getString("userEmail", "");
@@ -116,14 +118,10 @@ public class MainActivity extends AppCompatActivity implements MaxAdListener {
 
         playBtn.setOnClickListener(v -> {
             // show interstitial ads
-            if (adsNetwork.equals("admob"))
-            {
+
                 showInterstitial();
-            }
-            else if (adsNetwork.equals("applovin"))
-            {
-                showMaxInterstitialAd();
-            }
+
+
         });
 
         btnLeaderboard.setOnClickListener(v -> {
@@ -261,16 +259,21 @@ public class MainActivity extends AppCompatActivity implements MaxAdListener {
 
     private void initAdmobAds()
     {
+        /*
         MobileAds.initialize(this, initializationStatus -> {
         });
         AdView mAdView = findViewById(R.id.adView);
         @SuppressLint("VisibleForTests")
         AdRequest adRequest = new AdRequest.Builder().build();
         mAdView.loadAd(adRequest);
+        */
+        CASBannerView bannerView = findViewById(R.id.bannerView);
+        bannerView.setManager(adManager);
     }
 
     private void setInterAds()
     {
+        /*
         AdRequest adRequest = new AdRequest.Builder().build();
 
         InterstitialAd.load(this,getString(R.string.admob_interstitial_id), adRequest,
@@ -313,103 +316,59 @@ public class MainActivity extends AppCompatActivity implements MaxAdListener {
                         mInterstitialAd = null;
                     }
                 });
+
+        */
     }
 
 
     private void showInterstitial() {
+        AdCallback contentCallback = new AdPaidCallback() {
+            @Override
+            public void onShown(@NonNull AdStatusHandler adStatusHandler) {
 
-        if (mInterstitialAd != null) {
-            mInterstitialAd.show(this);
-        } else {
-            Intent intent = new Intent(MainActivity.this , GameActivity.class);
-            startActivity(intent);
-            finish();
+            }
+
+            @Override
+            public void onAdRevenuePaid(@NonNull AdStatusHandler adStatusHandler) {
+
+            }
+
+            @Override
+            public void onShowFailed(@NonNull String s) {
+                Toast.makeText(MainActivity.this, getString(R.string.no_ad_available),Toast.LENGTH_LONG).show();
+            }
+
+            @Override
+            public void onClicked() {
+
+            }
+
+            @Override
+            public void onComplete() {
+
+            }
+
+            @Override
+            public void onClosed() {
+                 Intent intent = new Intent(MainActivity.this , GameActivity.class);
+                 startActivity(intent);
+                 finish();
+            }
+        };
+
+        if (adManager.isInterstitialReady())
+            adManager.showInterstitial(this, contentCallback);
+       else {
+            Toast.makeText(MainActivity.this, getString(R.string.no_ad_available),Toast.LENGTH_LONG).show();
+            // Intent intent = new Intent(MainActivity.this , GameActivity.class);
+            //  startActivity(intent);
+           // finish();
         }
     }
 
-    private void initApplovinAds()
-    {
-        // Applovin Ads
-        AppLovinSdk.getInstance( this ).setMediationProvider( "max" );
-        AppLovinSdk.initializeSdk( this, new AppLovinSdk.SdkInitializationListener() {
-            @Override
-            public void onSdkInitialized(final AppLovinSdkConfiguration configuration)
-            {
-                // AppLovin SDK is initialized, start loading ads
-                showMaxBannerAd();
-            }
-        } );
-    }
 
-    private void showMaxBannerAd()
-    {
-        MaxAdView maxBannerAdView = findViewById(R.id.MaxAdView);
-        maxBannerAdView.loadAd();
-    }
 
-    private void showMaxInterstitialAd()
-    {
-        if ( maxInterstitialAd.isReady() )
-        {
-            maxInterstitialAd.showAd();
-        }
-    }
 
-    public void loadMaxInterstitialAd(){
-        maxInterstitialAd = new MaxInterstitialAd( getString(R.string.appLovin_interstitial_id), this );
-        maxInterstitialAd.setListener( this );
-
-        maxInterstitialAd.loadAd();
-    }
-
-    // MAX Ad Listener
-    @Override
-    public void onAdLoaded(final MaxAd maxAd)
-    {
-        retryAttempt = 0;
-    }
-
-    @Override
-    public void onAdLoadFailed(final String adUnitId, final MaxError error)
-    {
-        retryAttempt++;
-        long delayMillis = TimeUnit.SECONDS.toMillis( (long) Math.pow( 2, Math.min( 6, retryAttempt ) ) );
-
-        new Handler().postDelayed(new Runnable()
-        {
-            @Override
-            public void run()
-            {
-                maxInterstitialAd.loadAd();
-            }
-        }, delayMillis );
-        // Toast.makeText(getApplicationContext(), "onAdLoadFailed: " + error.getMessage(), Toast.LENGTH_LONG).show();
-    }
-
-    @Override
-    public void onAdDisplayFailed(final MaxAd maxAd, final MaxError error)
-    {
-        // Toast.makeText(getApplicationContext(), "onAdLoadFailed: " + error.getMessage(), Toast.LENGTH_LONG).show();
-        // Interstitial ad failed to display. We recommend loading the next ad
-        maxInterstitialAd.loadAd();
-    }
-
-    @Override
-    public void onAdDisplayed(final MaxAd maxAd) {
-    }
-
-    @Override
-    public void onAdClicked(final MaxAd maxAd) {}
-
-    @Override
-    public void onAdHidden(final MaxAd maxAd)
-    {
-        // Interstitial ad is hidden. Pre-load the next ad
-        //maxInterstitialAd.loadAd();
-        Intent intent = new Intent(MainActivity.this, GameActivity.class);
-        startActivity(intent);
-        finish();
-    }
 
 
     private void showDialogNewUpdate()

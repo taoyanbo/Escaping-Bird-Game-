@@ -1,6 +1,6 @@
 <resources>
     <!-- Game Name -->
-    <string name="app_name">Cash Bird</string>
+    <string name="app_name">Escaping Bird</string>
 
     <!-- Toolbar Strings -->
     <string name="toolbar_about">About Game</string>
@@ -27,6 +27,8 @@
     <string name="my_achievements">My Achievements</string>
     <string name="your_points">Your Points:</string>
     <string name="press_back_exit">Please click BACK again to exit</string>
+    <string name="no_ad_available">No Ads available. Please try again later.</string>
+
 
     <!-- Dialog -->
     <string name="account_blocked">Account Blocked</string>
@@ -51,7 +53,7 @@
     <string name="developer_by">Developer by Ibrahim</string>
 
     <!-- About -->
-    <string name="about_app_name">Cash Bird Game</string>
+    <string name="about_app_name">Escaping Bird Game</string>
     <string name="about_website">Our Website</string>
     <string name="about_terms">Terms and Conditions</string>
     <string name="version">version</string>
@@ -160,10 +162,10 @@
     <string name="copied">Text copied to clipboard</string>
 
     <!-- Strings of Admob Ads -->
-    <string name="admob_app_id">ca-app-pub-3940256099942544~3347511713</string>
-    <string name="admob_banner_id">ca-app-pub-3940256099942544/6300978111</string>
-    <string name="admob_interstitial_id">ca-app-pub-3940256099942544/1033173712</string>
-    <string name="admob_reward_id">ca-app-pub-3940256099942544/5224354917</string>
+    <string name="admob_app_id">ca-app-pub-2067656623345823~3892262486</string>
+    <string name="admob_banner_id">ca-app-pub-2067656623345823/1188355328</string>
+    <string name="admob_interstitial_id">ca-app-pub-2067656623345823/1632930657</string>
+    <string name="admob_reward_id">ca-app-pub-2067656623345823/5628812148</string>
 
     <!-- Strings of Applovin Ads -->
     <string name="appLovin_interstitial_id">YOUR_PLACEMENT_ID</string>

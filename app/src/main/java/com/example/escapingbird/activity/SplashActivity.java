@@ -9,6 +9,7 @@ import android.animation.ObjectAnimator;
 import android.animation.ValueAnimator;
 import android.annotation.SuppressLint;
 import android.app.AlertDialog;
+import android.app.Application;
 import android.content.ActivityNotFoundException;
 import android.content.Context;
 import android.content.DialogInterface;
@@ -19,6 +20,7 @@ import android.net.NetworkInfo;
 import android.net.Uri;
 import android.os.AsyncTask;
 import android.os.Bundle;
+import android.os.CountDownTimer;
 import android.os.Handler;
 import android.util.Log;
 import android.view.View;
@@ -29,6 +31,7 @@ import android.widget.LinearLayout;
 import android.widget.ProgressBar;
 import android.widget.TextView;
 
+import com.example.escapingbird.App;
 import com.example.escapingbird.BuildConfig;
 import com.example.escapingbird.MainActivity;
 import com.example.escapingbird.R;
@@ -47,6 +50,7 @@ import java.nio.charset.StandardCharsets;
 import java.util.Iterator;
 
 import javax.net.ssl.HttpsURLConnection;
+import com.cleveradssolutions.adapters.AudienceNetworkSettings;
 
 @SuppressLint("CustomSplashScreen")
 public class SplashActivity extends AppCompatActivity {
@@ -57,7 +61,7 @@ public class SplashActivity extends AppCompatActivity {
     TextView textApp;
     private ProgressBar progressBar;
     private LinearLayout lytNoConnection;
-
+    private static final long COUNTER_TIME = 6;
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
@@ -84,6 +88,20 @@ public class SplashActivity extends AppCompatActivity {
         userEmail = prefs.getString("userEmail", "");
         userPassword = prefs.getString("userPassword", "");
 
+        AudienceNetworkSettings.setDataProcessingOptions( new String[] {"LDU"}, 1, 1000 );
+
+        Application application = getApplication();
+        ((App) application).loadAppOpenAd(this);
+
+        if (isConnectingToInternet(SplashActivity.this)) {
+
+            //start timer to load ad.
+            createTimer(COUNTER_TIME);
+        } else {
+            showNoInterNet();
+        }
+
+        /*
         int splashTimeOut = 2500;
         new Handler().postDelayed(() ->
         {
@@ -95,7 +113,7 @@ public class SplashActivity extends AppCompatActivity {
             }
 
         }, splashTimeOut);
-
+*/
 
         lytNoConnection.setOnClickListener(v ->
         {
@@ -158,6 +176,52 @@ public class SplashActivity extends AppCompatActivity {
         progressBar.setVisibility(View.GONE);
         lytNoConnection.setVisibility(View.VISIBLE);
 
+    }
+
+    private void createTimer(long seconds) {
+
+        CountDownTimer countDownTimer =
+                new CountDownTimer(seconds * 1000, 1000) {
+                    @Override
+                    public void onTick(long millisUntilFinished) {
+
+                        Application application = getApplication();
+                        if ( ((App) application).isAdAvailable())
+                        {
+                            // if got appdetail and ad available , cancel the time
+                            cancel();
+                            onFinish();
+
+                        }
+
+                    }
+
+                    @Override
+                    public void onFinish() {
+
+
+                        Application application = getApplication();
+
+
+
+                        if (!((App) application).isAdAvailable())
+                        {
+                            getTheData();
+                            return;
+                        }
+                        // Show the app open ad.
+                        ((App) application)
+                                .showAdIfAvailable(
+                                        SplashActivity.this,
+                                        new App.OnShowAdCompleteListener() {
+                                            @Override
+                                            public void onShowAdComplete() {
+                                                getTheData();
+                                            }
+                                        });
+                    }
+                };
+        countDownTimer.start();
     }
 
     public static boolean isConnectingToInternet(Context context) {

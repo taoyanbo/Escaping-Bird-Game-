@@ -45,10 +45,16 @@ dependencies {
     implementation 'com.google.code.gson:gson:2.10'                         // GSON
     implementation 'com.android.volley:volley:1.2.1'                        // Volley
     implementation 'com.balysv:material-ripple:1.0.2'                       // Ripple
-    implementation 'com.google.android.gms:play-services-ads:22.0.0'        // Admob
-    implementation 'com.applovin:applovin-sdk:11.6.0'                       // Applovin Ads
+   // implementation 'com.google.android.gms:play-services-ads:22.0.0'        // Admob
+  //  implementation 'com.applovin:applovin-sdk:11.6.0'                       // Applovin Ads
 
     testImplementation 'junit:junit:4.13.2'
     androidTestImplementation 'androidx.test.ext:junit:1.1.5'
     androidTestImplementation 'androidx.test.espresso:espresso-core:3.5.1'
+    implementation 'com.github.SanojPunchihewa:InAppUpdater:1.0.5'
+    def lifecycle_version = "2.3.1"
+    implementation "androidx.lifecycle:lifecycle-process:$lifecycle_version"
+    implementation "androidx.lifecycle:lifecycle-runtime:$lifecycle_version"
+    annotationProcessor "androidx.lifecycle:lifecycle-compiler:$lifecycle_version"
+    implementation("com.cleveradssolutions:cas:3.5.2")
 }
