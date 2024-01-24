@@ -116,7 +116,7 @@ public class App extends Application implements Application.ActivityLifecycleCal
         adManager = CAS.buildManager()
                 .withManagerId(BuildConfig.APPLICATION_ID)
                 .withAdTypes(AdType.Banner, AdType.Interstitial, AdType.Rewarded)
-                .withTestAdMode(true)
+                .withTestAdMode(false)
                 .withConsentFlow(
                         new ConsentFlow(true)
                                 .withDismissListener(status -> {
