@@ -57,4 +57,5 @@ dependencies {
     implementation "androidx.lifecycle:lifecycle-runtime:$lifecycle_version"
     annotationProcessor "androidx.lifecycle:lifecycle-compiler:$lifecycle_version"
     implementation("com.cleveradssolutions:cas:3.5.2")
+    implementation 'androidx.preference:preference:1.2.0'
 }

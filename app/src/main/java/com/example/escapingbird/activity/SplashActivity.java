@@ -22,6 +22,7 @@ import android.os.AsyncTask;
 import android.os.Bundle;
 import android.os.CountDownTimer;
 import android.os.Handler;
+import androidx.preference.PreferenceManager;
 import android.util.Log;
 import android.view.View;
 import android.view.animation.Animation;
@@ -84,11 +85,18 @@ public class SplashActivity extends AppCompatActivity {
 
         runAnimation();
 
+        //set for CAS.ai ad
+        SharedPreferences sharedPreferences =
+                PreferenceManager.getDefaultSharedPreferences(getApplicationContext());
+        sharedPreferences.edit().putInt("gad_has_consent_for_cookies", 0).apply();
+
+        AudienceNetworkSettings.setDataProcessingOptions( new String[] {"LDU"}, 1, 1000 );
+
+
         prefs = this.getSharedPreferences("User", Context.MODE_PRIVATE);
         userEmail = prefs.getString("userEmail", "");
         userPassword = prefs.getString("userPassword", "");
 
-        AudienceNetworkSettings.setDataProcessingOptions( new String[] {"LDU"}, 1, 1000 );
 
         Application application = getApplication();
         ((App) application).loadAppOpenAd(this);
