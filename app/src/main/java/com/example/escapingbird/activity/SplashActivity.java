@@ -85,10 +85,6 @@ public class SplashActivity extends AppCompatActivity {
 
         runAnimation();
 
-        //set for CAS.ai ad
-        SharedPreferences sharedPreferences =
-                PreferenceManager.getDefaultSharedPreferences(getApplicationContext());
-        sharedPreferences.edit().putInt("gad_has_consent_for_cookies", 0).apply();
 
         AudienceNetworkSettings.setDataProcessingOptions( new String[] {"LDU"}, 1, 1000 );
 
