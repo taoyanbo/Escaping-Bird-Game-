@@ -1,4 +1,4 @@
-rootProject.name = "Escaping Bird Game"
+rootProject.name = "Cash Bird Game"
 include ':app'
 
 dependencyResolutionManagement {

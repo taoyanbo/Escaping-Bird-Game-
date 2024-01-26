@@ -1,6 +1,6 @@
 <resources>
     <!-- Game Name -->
-    <string name="app_name">Escaping Bird</string>
+    <string name="app_name">Cash Bird</string>
 
     <!-- Toolbar Strings -->
     <string name="toolbar_about">About Game</string>
