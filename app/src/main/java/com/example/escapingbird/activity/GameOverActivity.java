@@ -145,8 +145,14 @@ public class GameOverActivity extends AppCompatActivity  {
 
         checkAchievements();
 
-        Tools.openProgressBar(GameOverActivity.this);
-        new SendRequest().execute();
+       // Tools.openProgressBar(GameOverActivity.this);
+
+
+            showRewardsAs();
+
+
+
+
     }
 
     public void restart(View view){
@@ -204,6 +210,7 @@ public class GameOverActivity extends AppCompatActivity  {
             @Override
             public void onShowFailed(@NonNull String message) {
                 // Called when ad fails to show.
+                //new SendRequest().execute();
             }
 
             @Override
@@ -215,6 +222,7 @@ public class GameOverActivity extends AppCompatActivity  {
             public void onComplete() {
                 // Called when ad is completed
                 Log.d("Sample", "The user earned the reward.");
+                new SendRequest().execute();
             }
 
             @Override
@@ -225,6 +233,11 @@ public class GameOverActivity extends AppCompatActivity  {
 
         if (adManager.isRewardedAdReady())
             adManager.showRewardedAd(GameOverActivity.this, callback);
+        else {
+           // Tools.openProgressBar(GameOverActivity.this);
+
+          //  new SendRequest().execute();
+        }
     }
 
 
@@ -297,11 +310,9 @@ public class GameOverActivity extends AppCompatActivity  {
                 finish();
             }
 
-            if (adsNetwork.equals("admob")) {
-                showRewardsAs();
-            }
 
-            closeProgressBar();
+
+           // closeProgressBar();
             new SendRequest3().execute();
         }
     }
