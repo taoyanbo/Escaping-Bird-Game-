@@ -127,6 +127,7 @@ public class SplashActivity extends AppCompatActivity {
             new Handler().postDelayed(() ->
             {
                 if (isConnectingToInternet(SplashActivity.this)) {
+                    finish();
                     getTheData();
                 } else {
                     progressBar.setVisibility(View.GONE);
@@ -165,12 +166,12 @@ public class SplashActivity extends AppCompatActivity {
         if (userEmail.isEmpty() || userPassword.isEmpty()) {
             Intent intent = new Intent(SplashActivity.this, WelcomeActivity.class);
             startActivity(intent);
-            finish();
+
         } else {
             Intent i = new Intent(SplashActivity.this, MainActivity.class);
             i.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
             startActivity(i);
-            finish();
+
         }
     }
 
@@ -210,6 +211,7 @@ public class SplashActivity extends AppCompatActivity {
 
                         if (!((App) application).isAdAvailable())
                         {
+                            finish();
                             getTheData();
                             return;
                         }
@@ -220,6 +222,7 @@ public class SplashActivity extends AppCompatActivity {
                                         new App.OnShowAdCompleteListener() {
                                             @Override
                                             public void onShowAdComplete() {
+                                                finish();
                                                 getTheData();
                                             }
                                         });

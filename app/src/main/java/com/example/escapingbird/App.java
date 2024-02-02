@@ -7,8 +7,11 @@ import android.app.Activity;
 import android.app.Application;
 
 import android.app.Application.ActivityLifecycleCallbacks;
+
+import androidx.lifecycle.DefaultLifecycleObserver;
 import androidx.lifecycle.Lifecycle.Event;
 import androidx.lifecycle.LifecycleObserver;
+import androidx.lifecycle.LifecycleOwner;
 import androidx.lifecycle.OnLifecycleEvent;
 import androidx.lifecycle.ProcessLifecycleOwner;
 import android.app.NotificationChannel;
@@ -52,7 +55,7 @@ import org.jetbrains.annotations.NotNull;
 
 
 
-public class App extends Application implements Application.ActivityLifecycleCallbacks, LifecycleObserver {
+public class App extends Application implements Application.ActivityLifecycleCallbacks, DefaultLifecycleObserver {
     public static boolean isStart;
     public static int connection_status = 0;
     public static boolean hasFile = false;
@@ -213,9 +216,19 @@ public class App extends Application implements Application.ActivityLifecycleCal
         }
     }
 
+
     /** LifecycleObserver method that shows the app open ad when the app moves to foreground. */
+    /*
     @OnLifecycleEvent(Event.ON_START)
     protected void onMoveToForeground() {
+        // Show the ad (if available) when the app moves to foreground.
+        appOpenAdManager.showAdIfAvailable(currentActivity);
+    }
+*/
+    @Override
+    public void onStart(LifecycleOwner owner) {
+        // Your code to be executed when the onStart lifecycle event is triggered
+        // This method will be called when the associated LifecycleOwner (Activity or Fragment) reaches the onStart state.
         // Show the ad (if available) when the app moves to foreground.
         appOpenAdManager.showAdIfAvailable(currentActivity);
     }
