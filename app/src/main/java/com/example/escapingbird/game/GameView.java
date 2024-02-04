@@ -16,7 +16,13 @@ import android.view.Display;
 import android.view.MotionEvent;
 import android.view.View;
 
+import androidx.annotation.NonNull;
+
+import com.cleversolutions.ads.AdCallback;
+import com.cleversolutions.ads.AdPaidCallback;
+import com.cleversolutions.ads.AdStatusHandler;
 import com.example.escapingbird.R;
+import com.example.escapingbird.activity.GameActivity;
 import com.example.escapingbird.activity.GameOverActivity;
 
 import java.util.ArrayList;
@@ -33,6 +39,8 @@ public class GameView extends View {
     Paint healthPaint = new Paint();
     float TEXT_SIZE = 120;
     int points = 0; // points
+
+    int showAdPoints = 0; //
     int lift = 2; // 2 lives
     static int dWidth, dHeight; // device width and height
     Random random; // random number
@@ -44,6 +52,8 @@ public class GameView extends View {
 
     final int min_points = 1;
     final int max_points = 10;
+
+    boolean showingAd = false;
     @SuppressLint("HandlerLeak")
     public GameView(Context context) {
         super(context);
@@ -90,9 +100,13 @@ public class GameView extends View {
     protected void onDraw(Canvas canvas) {
         super.onDraw(canvas);
 
+        if (showingAd) {
+            return;
+        }
         canvas.drawBitmap(background, null, rectBackground, null); // draw background
         canvas.drawBitmap(ground, null, rectGround, null); // draw ground
         canvas.drawBitmap(bird, birdX, birdY, null); // draw turtle
+
 
         for (int i = 0; i < spikes.size(); i++)
         {
@@ -162,11 +176,9 @@ public class GameView extends View {
         }
         canvas.drawRect(dWidth - 200,30,dWidth-200+90*lift,80, healthPaint); // draw lives
         canvas.drawText("" + points,20, TEXT_SIZE, textPaint); // draw points
-        if (points > 2000)
-            UPDATE_MILLIS = 20;
-        else if (points > 1000)
-            UPDATE_MILLIS = 25;
-        handler.postDelayed(runnable,UPDATE_MILLIS); // post runnable
+
+        showInterstitial();
+
     }
 
     @SuppressLint("ClickableViewAccessibility")
@@ -203,5 +215,86 @@ public class GameView extends View {
             }
         }
         return true;
+    }
+
+    private void  showInterstitial()
+    {
+       // static int showedPoints = 0;
+        boolean bShowAd = false;
+        int curPoint = points/500;
+        if (curPoint > 0 && curPoint!=showAdPoints) {
+            bShowAd = true;
+            showAdPoints = curPoint;
+        }
+
+        if (!bShowAd)  {
+            handler.postDelayed(runnable,UPDATE_MILLIS); // post runnable
+            return;
+        }
+        if (points > 3000)
+            UPDATE_MILLIS = 0;
+        else if (points > 2500)
+            UPDATE_MILLIS = 5;
+        else if (points > 2000)
+            UPDATE_MILLIS = 10;
+        else if (points > 1500)
+            UPDATE_MILLIS = 15;
+        else if (points > 1000)
+            UPDATE_MILLIS = 20;
+        else if (points > 500)
+            UPDATE_MILLIS = 25;
+
+        AdCallback contentCallback = new AdPaidCallback() {
+            @Override
+            public void onShown(@NonNull AdStatusHandler adStatusHandler) {
+
+            }
+
+            @Override
+            public void onAdRevenuePaid(@NonNull AdStatusHandler adStatusHandler) {
+
+            }
+
+            @Override
+            public void onShowFailed(@NonNull String s) {
+               // Toast.makeText(MainActivity.this, getString(R.string.no_ad_available),Toast.LENGTH_LONG).show();
+                handler.postDelayed(runnable,UPDATE_MILLIS); // post runnable
+                showingAd = false;
+            }
+
+            @Override
+            public void onClicked() {
+
+            }
+
+            @Override
+            public void onComplete() {
+
+            }
+
+            @Override
+            public void onClosed() {
+                handler.postDelayed(runnable,UPDATE_MILLIS); // post runnable
+                showingAd = false;
+            }
+        };
+
+        if (!((GameActivity) (this.context)).showInterstitial(contentCallback)) {
+            handler.postDelayed(runnable,UPDATE_MILLIS);
+        }else {
+            showingAd = true;
+        }
+
+        /*
+        if (adManager.isInterstitialReady()) {
+            adManager.showInterstitial(this, contentCallback);
+        }
+        else {
+            //  Toast.makeText(MainActivity.this, getString(R.string.no_ad_available),Toast.LENGTH_LONG).show();
+            return false;
+        }
+        return true;
+
+         */
     }
 }
