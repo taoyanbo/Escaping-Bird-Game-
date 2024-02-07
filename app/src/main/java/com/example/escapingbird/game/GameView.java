@@ -219,18 +219,6 @@ public class GameView extends View {
 
     private void  showInterstitial()
     {
-       // static int showedPoints = 0;
-        boolean bShowAd = false;
-        int curPoint = points/500;
-        if (curPoint > 0 && curPoint!=showAdPoints) {
-            bShowAd = true;
-            showAdPoints = curPoint;
-        }
-
-        if (!bShowAd)  {
-            handler.postDelayed(runnable,UPDATE_MILLIS); // post runnable
-            return;
-        }
         if (points > 3000)
             UPDATE_MILLIS = 0;
         else if (points > 2500)
@@ -243,6 +231,19 @@ public class GameView extends View {
             UPDATE_MILLIS = 20;
         else if (points > 500)
             UPDATE_MILLIS = 25;
+
+        // static int showedPoints = 0;
+        boolean bShowAd = false;
+        int curPoint = points/1000;
+        if (curPoint > 0 && curPoint!=showAdPoints) {
+            bShowAd = true;
+            showAdPoints = curPoint;
+        }
+
+        if (!bShowAd)  {
+            handler.postDelayed(runnable,UPDATE_MILLIS); // post runnable
+            return;
+        }
 
         AdCallback contentCallback = new AdPaidCallback() {
             @Override
@@ -285,16 +286,5 @@ public class GameView extends View {
             showingAd = true;
         }
 
-        /*
-        if (adManager.isInterstitialReady()) {
-            adManager.showInterstitial(this, contentCallback);
-        }
-        else {
-            //  Toast.makeText(MainActivity.this, getString(R.string.no_ad_available),Toast.LENGTH_LONG).show();
-            return false;
-        }
-        return true;
-
-         */
     }
 }
