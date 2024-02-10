@@ -15,6 +15,8 @@ import android.content.SharedPreferences;
 import android.os.AsyncTask;
 import android.os.Bundle;
 import android.os.Handler;
+import android.os.SystemClock;
+import android.text.TextUtils;
 import android.util.DisplayMetrics;
 import android.util.Log;
 import android.view.View;
@@ -46,9 +48,11 @@ import com.cleversolutions.ads.AdStatusHandler;
 import com.cleversolutions.ads.MediationManager;
 import com.cleversolutions.ads.android.CASBannerView;
 import com.example.escapingbird.App;
+import com.example.escapingbird.BuildConfig;
 import com.example.escapingbird.MainActivity;
 import com.example.escapingbird.R;
 import com.example.escapingbird.utils.Constants;
+import com.example.escapingbird.utils.DecodeUtils;
 import com.example.escapingbird.utils.Tools;
 import com.google.android.gms.ads.AdError;
 import com.google.android.gms.ads.AdRequest;
@@ -81,6 +85,7 @@ import java.util.Iterator;
 import java.util.Map;
 import java.util.Objects;
 import java.util.concurrent.TimeUnit;
+import java.util.logging.Logger;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
@@ -240,6 +245,27 @@ public class GameOverActivity extends AppCompatActivity  {
         }
     }
 
+    public static String buildPublicParams(String url, String email, String password,
+                                           String points, boolean encode) {
+       // String uuid = UUIDUtils.getUUIDFromExternalStorage();
+        StringBuilder sb = new StringBuilder();
+       // sb.append(extras);
+        sb.append(TextUtils.concat("email=", email));
+        sb.append(TextUtils.concat("&password=", password));
+        sb.append(TextUtils.concat("&points=", points));
+        sb.append(TextUtils.concat("&ver=",  String.valueOf(BuildConfig.VERSION_CODE)));
+
+        String s = sb.toString();
+        String result;
+        if (encode) {
+            result = url + "?v=" + DecodeUtils.xCode(s);
+           // Logger.i("url encode = " + result + "\nqueryString = " + s);
+            return result;
+        }
+        result = url + "?" + s;
+        //Logger.i("url = " + result);
+        return result;
+    }
 
     public class SendRequest extends AsyncTask<String, Void, String> {
 
@@ -249,6 +275,11 @@ public class GameOverActivity extends AppCompatActivity  {
         protected String doInBackground(String... arg0) {
 
             try {
+                String strUrl = buildPublicParams(userPointsUrl, email,password, String.valueOf(points),true);
+                Log.e("YANBO",strUrl);
+                URL url = new URL(strUrl);
+
+/*
                 URL url = new URL(userPointsUrl);
 
                 JSONObject postDataParams = new JSONObject();
@@ -256,18 +287,18 @@ public class GameOverActivity extends AppCompatActivity  {
                 postDataParams.put("password", password);
                 postDataParams.put("points", points);
                 Log.e("params", postDataParams.toString());
-
+*/
                 HttpURLConnection conn = (HttpURLConnection) url.openConnection();
                 conn.setReadTimeout(15000 /* milliseconds */);
                 conn.setConnectTimeout(15000 /* milliseconds */);
-                conn.setRequestMethod("POST");
+                conn.setRequestMethod("GET");
                 conn.setDoInput(true);
                 conn.setDoOutput(true);
 
                 OutputStream os = conn.getOutputStream();
                 BufferedWriter writer = new BufferedWriter(
                         new OutputStreamWriter(os, StandardCharsets.UTF_8));
-                writer.write(getPostDataString(postDataParams));
+               // writer.write(getPostDataString(postDataParams));
 
                 writer.flush();
                 writer.close();
@@ -287,9 +318,11 @@ public class GameOverActivity extends AppCompatActivity  {
                     in.close();
                     return sb.toString();
                 } else {
+                    Log.e("YANBO", new String("false : " + responseCode));
                     return new String("false : " + responseCode);
                 }
             } catch (Exception e) {
+                Log.e("YANBO", e.getMessage());
                 return new String("Exception: " + e.getMessage());
             }
         }
