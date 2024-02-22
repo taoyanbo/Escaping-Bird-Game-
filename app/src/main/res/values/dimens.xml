@@ -65,5 +65,10 @@
     <dimen name="card_padding_xxxlarge">30dp</dimen>
     <dimen name="card_padding_xxxxlarge">35dp</dimen>
 
+    <dimen name="margin_bottom_pics">8dp</dimen>
+
+    <!--TEXT-->
+    <dimen name="text_jackpot">28sp</dimen>
+    <dimen name="text_combinations">20sp</dimen>
 
 </resources>

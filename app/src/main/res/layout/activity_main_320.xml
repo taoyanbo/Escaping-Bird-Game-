@@ -1,0 +1,82 @@
+<?xml version="1.0" encoding="utf-8"?>
+<RelativeLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@drawable/bgg"
+    tools:context=".MainActivity">
+
+    <ImageView
+        android:id="@+id/info"
+        android:layout_width="55dp"
+        android:layout_height="40dp"
+        android:layout_margin="3dp"
+        android:background="@drawable/btn_info"/>
+
+    <RelativeLayout
+        android:id="@+id/jackpotl"
+        android:layout_width="250dp"
+        android:layout_height="60dp"
+        android:layout_marginTop="5dp"
+        android:layout_centerHorizontal="true"
+        android:background="@drawable/jackpot_bg"
+        android:layout_marginBottom="@dimen/margin_bottom_pics">
+
+        <TextView
+            android:id="@+id/jackpot"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_centerHorizontal="true"
+            android:layout_marginTop="15dp"
+            android:text="250,565"
+            android:textStyle="bold"
+            android:textColor="#ffd900"
+            android:textSize="@dimen/text_jackpot" />
+
+    </RelativeLayout>
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:orientation="vertical">
+
+        <include
+            layout="@layout/slot_machine"
+            android:layout_marginTop="70dp"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content" />
+    </LinearLayout>
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:layout_alignParentBottom="true">
+        <RelativeLayout
+            android:layout_width="150dp"
+            android:layout_height="45dp"
+            android:layout_gravity="center"
+            android:background="@drawable/coin_bg">
+
+            <TextView
+                android:id="@+id/myCoins"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="0575"
+                android:textStyle="bold"
+                android:textColor="@android:color/white"
+                android:textSize="23dp"
+                android:layout_marginLeft="65dp"
+                android:layout_marginTop="7dp"/>
+
+        </RelativeLayout>
+
+        <include
+            layout="@layout/bottom_bar"
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_weight="2" />
+    </LinearLayout>
+
+
+</RelativeLayout>

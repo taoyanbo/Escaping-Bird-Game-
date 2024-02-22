@@ -74,6 +74,10 @@
             android:exported="false"
             android:screenOrientation="nosensor" />
         <activity
+            android:name=".DeluxeSlotActivity"
+            android:exported="false" />
+
+        <activity
             android:name=".activity.GameOverActivity"
             android:exported="false"
             android:screenOrientation="nosensor" />

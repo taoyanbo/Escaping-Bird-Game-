@@ -170,4 +170,7 @@
     <!-- Strings of Applovin Ads -->
     <string name="appLovin_interstitial_id">YOUR_PLACEMENT_ID</string>
 
+    <string name="win_splash">YOU WON!</string>
+    <string name="coins">coins</string>
+
 </resources>
