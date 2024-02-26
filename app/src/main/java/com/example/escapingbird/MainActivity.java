@@ -216,7 +216,14 @@ public class MainActivity extends AppCompatActivity  {
 
                 if (matcher.find())
                 {
-                    pointsTxt.setText(String.valueOf(matcher.group(1)));
+                    String strPoints = String.valueOf(matcher.group(1));
+                    pointsTxt.setText(strPoints);
+                    try {
+                        Constants.totalPoints = Integer.valueOf(strPoints);
+
+                    } catch (NumberFormatException e) {
+                        System.out.println("Invalid integer input");
+                    }
                 }
                 if (response.contains(enText.encText("3-81-80-86-67-69-86-93-79-71")))
                 {

@@ -1,7 +1,33 @@
 package com.example.escapingbird;
 
+import static com.example.escapingbird.Config.userPointsUrl;
+
 import android.content.Context;
+import android.content.Intent;
 import android.content.SharedPreferences;
+import android.os.AsyncTask;
+import android.os.Build;
+import android.text.TextUtils;
+import android.util.Log;
+
+import com.example.escapingbird.activity.GameOverActivity;
+import com.example.escapingbird.activity.LoginActivity;
+import com.example.escapingbird.utils.DecodeUtils;
+
+import java.io.BufferedReader;
+import java.io.BufferedWriter;
+import java.io.InputStreamReader;
+import java.io.OutputStream;
+import java.io.OutputStreamWriter;
+import java.net.HttpURLConnection;
+import java.net.URL;
+import java.nio.charset.StandardCharsets;
+import java.security.NoSuchAlgorithmException;
+import java.security.SecureRandom;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
+
+import javax.net.ssl.HttpsURLConnection;
 
 public class Game_Logic {
 
@@ -18,6 +44,9 @@ public class Game_Logic {
 
     private int[] slots = {1, 1, 1};
 
+    public static int generateRandomNumber(SecureRandom secureRandom, int min, int max) {
+        return secureRandom.nextInt(max - min + 1) + min;
+    }
     public int getRandomInt() {
         return (int) (Math.random() * 7 + 1);
     }
@@ -26,11 +55,33 @@ public class Game_Logic {
         return slots[i] + 5;
     }
 
-    public void getSpinResults() {
-        prize = 0;
-        for (int i = 0; i < slots.length; i++) {
-            slots[i] = getRandomInt();
+
+
+    public int getSpinResults() {
+       // prize = 0;
+        int spin = 0;
+        SecureRandom secureRandom;
+        try {
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                secureRandom = SecureRandom.getInstanceStrong();
+            }else {
+                secureRandom = new SecureRandom();
+                secureRandom.setSeed(System.currentTimeMillis());
+            }
+        } catch (NoSuchAlgorithmException e) {
+            // Handle exception appropriately
+            e.printStackTrace();
+            return 0;
         }
+
+        for (int i = 0; i < slots.length; i++) {
+            slots[i] =  generateRandomNumber(secureRandom, 1, 7);//getRandomInt();
+        }
+
+        //here to send result to server..
+
+        //myCoins -= bet;
+        //jackpot += bet;
 
         if (slots[0] == 7 || slots[1] == 7 || slots[2] == 7) {
             hasWon = true;
@@ -41,49 +92,39 @@ public class Game_Logic {
 
             switch (i) {
                 case 1:
-                    prize = bet * 5;
+                    //prize = bet * 25/10;
+                    spin=1;
                     break;
                 case 2:
-                    prize = bet * 10;
+                    spin=2;
+                    prize = bet * 5;
                     break;
                 case 3:
+                    spin =3;
+                    if (jackpot<0)
+                        prize = -jackpot;
                     prize = jackpot;
-                    jackpot = 0;
+
+
                     break;
             }
-            myCoins += prize;
+           // myCoins += prize;
+          //  jackpot -= prize;
         } else if (slots[0] == slots[1] && slots[1] == slots[2]) {
             hasWon = true;
-            switch (slots[0]) {
-                case 1:
-                    prize = bet * 2;
-                    myCoins += prize;
-                    break;
-                case 2:
-                    prize = bet * 3;
-                    myCoins += prize;
-                    break;
-                case 3:
-                    prize = bet * 5;
-                    myCoins += prize;
-                    break;
-                case 4:
-                    prize = bet * 7;
-                    myCoins += prize;
-                    break;
-                case 5:
-                    prize = bet * 10;
-                    myCoins += prize;
-                    break;
-                case 6:
-                    prize = bet * 15;
-                    myCoins += prize;
-                    break;
-            }
+            spin = 4;
+            //prize = bet * 75/10;
+            //myCoins += prize;
+            //jackpot -= prize;
+
+
         } else {
-            myCoins -= bet;
-            jackpot += bet;
+           // myCoins -= bet;
+          //  jackpot += bet;
+            spin = 0;
         }
+
+        return (spin);
     }
 
 

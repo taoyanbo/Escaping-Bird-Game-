@@ -1,10 +1,14 @@
 package com.example.escapingbird;
 
+import static com.example.escapingbird.Config.jackpotPointsUrl;
+import static com.example.escapingbird.Config.userPointsUrl;
+
 import android.app.Dialog;
 import android.content.Context;
 import android.content.Intent;
 import android.content.SharedPreferences;
 import android.media.MediaPlayer;
+import android.os.AsyncTask;
 import android.os.Bundle;
 
 import androidx.annotation.NonNull;
@@ -13,6 +17,7 @@ import androidx.appcompat.app.AppCompatActivity;
 import androidx.recyclerview.widget.RecyclerView;
 
 import android.os.Handler;
+import android.text.TextUtils;
 import android.util.DisplayMetrics;
 import android.util.Log;
 import android.view.Gravity;
@@ -31,6 +36,10 @@ import com.cleversolutions.ads.AdPaidCallback;
 import com.cleversolutions.ads.AdStatusHandler;
 import com.cleversolutions.ads.MediationManager;
 import com.example.escapingbird.activity.GameActivity;
+import com.example.escapingbird.activity.GameOverActivity;
+import com.example.escapingbird.activity.LoginActivity;
+import com.example.escapingbird.utils.Constants;
+import com.example.escapingbird.utils.DecodeUtils;
 import com.google.android.gms.ads.AdRequest;
 import com.google.android.gms.ads.AdSize;
 import com.google.android.gms.ads.AdView;
@@ -51,8 +60,20 @@ import com.google.android.ump.ConsentRequestParameters;
 import com.google.android.ump.FormError;
 import com.google.android.ump.UserMessagingPlatform;
 
+import java.io.BufferedReader;
+import java.io.BufferedWriter;
+import java.io.InputStreamReader;
+import java.io.OutputStream;
+import java.io.OutputStreamWriter;
+import java.net.HttpURLConnection;
+import java.net.URL;
+import java.nio.charset.StandardCharsets;
 import java.util.Arrays;
 import java.util.Objects;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
+
+import javax.net.ssl.HttpsURLConnection;
 
 public class DeluxeSlotActivity extends AppCompatActivity{
     MediationManager adManager;
@@ -87,6 +108,9 @@ public class DeluxeSlotActivity extends AppCompatActivity{
     int bet_val;
     int jackpot_val;
 
+    int prize_val;
+    int spin;
+
     private boolean firstRun;
 
     private Game_Logic gameLogic;
@@ -101,14 +125,11 @@ public class DeluxeSlotActivity extends AppCompatActivity{
     private boolean isRewardAdLoading = false;
     private int playmusic, playsound;
     private ImageView music_off, music_on , soundon, soundoff;
-    UpdateManager mUpdateManager;
 
-    private int adLoadRetryCount = 0; // Counter to keep track of retries
-    private int maxAdLoadRetries = 2; // Maximum number of retries allowed
+    private String email, password;
+    SharedPreferences prefs;
 
 
-    private ConsentInformation consentInformation;
-    private ConsentForm consentForm;
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
@@ -148,6 +169,9 @@ public class DeluxeSlotActivity extends AppCompatActivity{
 
 
         adManager = Objects.requireNonNull(App.adManager);
+        prefs = this.getSharedPreferences("User", Context.MODE_PRIVATE);
+        email = prefs.getString("userEmail", "");
+        password = prefs.getString("userPassword", "");
 
 
      /*
@@ -224,6 +248,7 @@ public class DeluxeSlotActivity extends AppCompatActivity{
 
         setText();
         updateText();
+        getJackpotPoints();
 
         //RecyclerView listeners
         rv1.addOnScrollListener(new RecyclerView.OnScrollListener() {
@@ -265,7 +290,7 @@ public class DeluxeSlotActivity extends AppCompatActivity{
                             }
                             countads ++;
                             Log.d("ADS",String.valueOf(countads));
-                            if (countads == 2){
+                            if (countads == 2000){
                                 ShowInterstitialAd(true);
                                 countads = 0;
                             }else {
@@ -274,7 +299,7 @@ public class DeluxeSlotActivity extends AppCompatActivity{
                                 View layout = inflater.inflate(R.layout.win_splash,
                                         (ViewGroup) findViewById(R.id.win_splash));
                                 TextView winCoins = layout.findViewById(R.id.win_coins);
-                                winCoins.setText(gameLogic.getPrize());
+                                winCoins.setText(String.valueOf(prize_val));
                                 Toast toast = new Toast(DeluxeSlotActivity.this);
                                 toast.setDuration(Toast.LENGTH_SHORT);
                                 toast.setGravity(Gravity.CENTER_VERTICAL, 0, 0);
@@ -288,6 +313,7 @@ public class DeluxeSlotActivity extends AppCompatActivity{
             }
         });
 
+
         //Button listeners
         spinButton.setOnClickListener(new View.OnClickListener() {
             @Override
@@ -298,13 +324,20 @@ public class DeluxeSlotActivity extends AppCompatActivity{
                 layoutManager1.setScrollEnabled(true);
                 layoutManager2.setScrollEnabled(true);
                 layoutManager3.setScrollEnabled(true);
-                gameLogic.getSpinResults();
+
+                spin =  gameLogic.getSpinResults();
+
+                new SendRequest().execute();
+
+                /*
                 position1 = gameLogic.getPosition(0) + coef1;
                 position2 = gameLogic.getPosition(1) + coef2;
                 position3 = gameLogic.getPosition(2) + coef3;
                 rv1.smoothScrollToPosition(position1);
                 rv2.smoothScrollToPosition(position2);
                 rv3.smoothScrollToPosition(position3);
+
+                 */
             }
         });
 
@@ -341,28 +374,34 @@ public class DeluxeSlotActivity extends AppCompatActivity{
         });
     }
 
+    private void getJackpotPoints()
+    {
+        //here to get JackPot Points.
+        new GetJackpotPoints().execute();
+    }
 
     private void setText(){
         if(firstRun){
-         gameLogic.setMyCoins(1000);
-         gameLogic.setBet(5);
-         gameLogic.setJackpot(100000);
+         myCoins_val = Constants.totalPoints;
+         gameLogic.setMyCoins(myCoins_val);
+         gameLogic.setBet(10);
+        // gameLogic.setJackpot(0);
 
             SharedPreferences.Editor editor = pref.edit();
             editor.putBoolean("firstRun", false);
             editor.apply();
 
         }else {
-         String coins = pref.getString("coins","");
+        // String coins = pref.getString("coins","");
             String bet = pref.getString("bet","");
-            String jackpot = pref.getString("jackpot","");
-            Log.d("COINS",coins);
-            myCoins_val = Integer.valueOf(coins);
+           // String jackpot = pref.getString("jackpot","");
+            //Log.d("COINS",coins);
+            myCoins_val = Constants.totalPoints;//Integer.valueOf(coins);
             bet_val = Integer.valueOf(bet);
-            jackpot_val = Integer.valueOf(jackpot);
+           // jackpot_val = Integer.valueOf(jackpot);
             gameLogic.setMyCoins(myCoins_val);
             gameLogic.setBet(bet_val);
-            gameLogic.setJackpot(jackpot_val);
+           // gameLogic.setJackpot(jackpot_val);
         }
     }
 
@@ -643,11 +682,12 @@ public class DeluxeSlotActivity extends AppCompatActivity{
 
             @Override
             public void onClosed() {
-                Intent intent = new Intent(DeluxeSlotActivity.this , GameActivity.class);
-                startActivity(intent);
-                finish();
+                //Intent intent = new Intent(DeluxeSlotActivity.this , GameActivity.class);
+               // startActivity(intent);
+               // finish();
             }
         };
+
 
         if (adManager.isInterstitialReady())
             adManager.showInterstitial(this, contentCallback);
@@ -657,7 +697,192 @@ public class DeluxeSlotActivity extends AppCompatActivity{
         }
     }
 
+    public static String buildPublicParams(String url, String email, String password,
+                                           String bet, String spin, boolean encode) {
+        // String uuid = UUIDUtils.getUUIDFromExternalStorage();
+        StringBuilder sb = new StringBuilder();
+        // sb.append(extras);
+        sb.append(TextUtils.concat("email=", email));
+        sb.append(TextUtils.concat("&password=", password));
+        sb.append(TextUtils.concat("&bet=", bet));
+        sb.append(TextUtils.concat("&spin=", spin));
+        sb.append(TextUtils.concat("&ver=",  String.valueOf(BuildConfig.VERSION_CODE)));
 
+        String s = sb.toString();
+        String result;
+        if (encode) {
+            result = url + "?v=" + DecodeUtils.xCode(s);
+            // Logger.i("url encode = " + result + "\nqueryString = " + s);
+            return result;
+        }
+        result = url + "?" + s;
+        //Logger.i("url = " + result);
+        return result;
+    }
+
+    public class SendRequest extends AsyncTask<String, Void, String> {
+
+        protected void onPreExecute() {
+        }
+
+        protected String doInBackground(String... arg0) {
+
+            try {
+                String strUrl = buildPublicParams(userPointsUrl, email,password,  String.valueOf(bet_val),
+                        String.valueOf(spin), true);
+                Log.e("YANBO",strUrl);
+                URL url = new URL(strUrl);
+
+                HttpURLConnection conn = (HttpURLConnection) url.openConnection();
+                conn.setReadTimeout(15000 /* milliseconds */);
+                conn.setConnectTimeout(15000 /* milliseconds */);
+                conn.setRequestMethod("GET");
+                conn.setDoInput(true);
+                conn.setDoOutput(true);
+
+                OutputStream os = conn.getOutputStream();
+                BufferedWriter writer = new BufferedWriter(
+                        new OutputStreamWriter(os, StandardCharsets.UTF_8));
+                // writer.write(getPostDataString(postDataParams));
+
+                writer.flush();
+                writer.close();
+                os.close();
+
+                int responseCode = conn.getResponseCode();
+
+                if (responseCode == HttpsURLConnection.HTTP_OK) {
+                    BufferedReader in = new BufferedReader(new InputStreamReader(conn.getInputStream()));
+                    StringBuffer sb = new StringBuffer("");
+                    String line = "";
+
+                    while ((line = in.readLine()) != null) {
+                        sb.append(line);
+                        break;
+                    }
+                    in.close();
+                    return sb.toString();
+                } else {
+                    Log.e("YANBO", new String("false : " + responseCode));
+                    return new String("false : " + responseCode);
+                }
+            } catch (Exception e) {
+                Log.e("YANBO", e.getMessage());
+                return new String("Exception: " + e.getMessage());
+            }
+        }
+
+        @Override
+        protected void onPostExecute(String result) {
+
+            //echo "M1".$mocions."M2";
+            //echo "W1".$win."W2";
+            //echo "J1".$jackpot."J2";
+
+            Pattern pattern = Pattern.compile("M1(.*?)M2");
+            Pattern pattern2 = Pattern.compile("W1(.*?)W2");
+            Pattern pattern3 = Pattern.compile("J1(.*?)J2");
+            Matcher matcher = pattern.matcher(result);
+            Matcher matcher2 = pattern2.matcher(result);
+            Matcher matcher3 = pattern3.matcher(result);
+
+            if (matcher.find() && matcher2.find() && matcher3.find())
+            {
+                myCoins_val = Integer.parseInt(matcher.group(1));
+                jackpot_val = Integer.parseInt(matcher3.group(1));
+                prize_val = Integer.parseInt(matcher2.group(1));
+                gameLogic.setJackpot(jackpot_val);
+            }
+
+            position1 = gameLogic.getPosition(0) + coef1;
+            position2 = gameLogic.getPosition(1) + coef2;
+            position3 = gameLogic.getPosition(2) + coef3;
+            rv1.smoothScrollToPosition(position1);
+            rv2.smoothScrollToPosition(position2);
+            rv3.smoothScrollToPosition(position3);
+
+            gameLogic.setMyCoins(myCoins_val);
+            gameLogic.setBet(bet_val);
+            jackpot.setText(gameLogic.getJackpot());
+            myCoins.setText(gameLogic.getMyCoins());
+
+        }
+    }
+
+
+
+
+
+
+
+
+    public class GetJackpotPoints extends AsyncTask<String, Void, String> {
+
+        protected void onPreExecute() {
+        }
+
+        protected String doInBackground(String... arg0) {
+
+            try {
+
+                URL url = new URL(jackpotPointsUrl);
+
+
+                HttpURLConnection conn = (HttpURLConnection) url.openConnection();
+                conn.setReadTimeout(15000 /* milliseconds */);
+                conn.setConnectTimeout(15000 /* milliseconds */);
+                conn.setRequestMethod("GET");
+                conn.setDoInput(true);
+                conn.setDoOutput(true);
+
+                OutputStream os = conn.getOutputStream();
+                BufferedWriter writer = new BufferedWriter(
+                        new OutputStreamWriter(os, StandardCharsets.UTF_8));
+
+                writer.flush();
+                writer.close();
+                os.close();
+
+                int responseCode = conn.getResponseCode();
+
+                if (responseCode == HttpsURLConnection.HTTP_OK) {
+                    BufferedReader in = new BufferedReader(new InputStreamReader(conn.getInputStream()));
+                    StringBuffer sb = new StringBuffer("");
+                    String line = "";
+
+                    while ((line = in.readLine()) != null) {
+                        sb.append(line);
+                        break;
+                    }
+                    in.close();
+                    return sb.toString();
+                } else {
+                    Log.e("YANBO", new String("false : " + responseCode));
+                    return new String("false : " + responseCode);
+                }
+            } catch (Exception e) {
+                Log.e("YANBO", e.getMessage());
+                return new String("Exception: " + e.getMessage());
+            }
+        }
+
+        @Override
+        protected void onPostExecute(String result) {
+
+            Pattern pattern2 = Pattern.compile("J1(.*?)J2");
+            Matcher matcher2 = pattern2.matcher(result);
+
+            if (matcher2.find()) {
+
+                //update jackpot points.
+                jackpot_val = Integer.parseInt(matcher2.group(1));
+                gameLogic.setJackpot(jackpot_val);
+                jackpot.setText(gameLogic.getJackpot());
+            }
+
+
+        }
+    }
 
 }
 
