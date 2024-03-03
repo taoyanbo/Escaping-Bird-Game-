@@ -1,6 +1,7 @@
 package com.example.escapingbird;
 
 import static com.example.escapingbird.Config.jackpotPointsUrl;
+import static com.example.escapingbird.Config.jackpotUrl;
 import static com.example.escapingbird.Config.userPointsUrl;
 
 import android.app.Dialog;
@@ -283,6 +284,10 @@ public class DeluxeSlotActivity extends AppCompatActivity{
                     case RecyclerView.SCROLL_STATE_IDLE:
                         rv3.scrollToPosition(gameLogic.getPosition(2));
                         layoutManager3.setScrollEnabled(false);
+                        gameLogic.setMyCoins(myCoins_val);
+                        jackpot.setText(gameLogic.getJackpot());
+                        myCoins.setText(gameLogic.getMyCoins());
+
                         updateText();
                         if (gameLogic.getHasWon()) {
                             if(playsound == 1){
@@ -307,6 +312,7 @@ public class DeluxeSlotActivity extends AppCompatActivity{
                                 toast.show();
 
                             }
+
                             gameLogic.setHasWon(false);
                         }
                 }
@@ -394,6 +400,8 @@ public class DeluxeSlotActivity extends AppCompatActivity{
         }else {
         // String coins = pref.getString("coins","");
             String bet = pref.getString("bet","");
+            if (bet.isEmpty())
+                bet = "10";
            // String jackpot = pref.getString("jackpot","");
             //Log.d("COINS",coins);
             myCoins_val = Constants.totalPoints;//Integer.valueOf(coins);
@@ -716,7 +724,7 @@ public class DeluxeSlotActivity extends AppCompatActivity{
             return result;
         }
         result = url + "?" + s;
-        //Logger.i("url = " + result);
+       // Logger.i("url = " + result);
         return result;
     }
 
@@ -728,8 +736,8 @@ public class DeluxeSlotActivity extends AppCompatActivity{
         protected String doInBackground(String... arg0) {
 
             try {
-                String strUrl = buildPublicParams(userPointsUrl, email,password,  String.valueOf(bet_val),
-                        String.valueOf(spin), true);
+                String strUrl = buildPublicParams(jackpotUrl, email,password,  String.valueOf(bet_val),
+                        String.valueOf(spin), false);
                 Log.e("YANBO",strUrl);
                 URL url = new URL(strUrl);
 
@@ -794,6 +802,8 @@ public class DeluxeSlotActivity extends AppCompatActivity{
                 gameLogic.setJackpot(jackpot_val);
             }
 
+
+
             position1 = gameLogic.getPosition(0) + coef1;
             position2 = gameLogic.getPosition(1) + coef2;
             position3 = gameLogic.getPosition(2) + coef3;
@@ -801,11 +811,11 @@ public class DeluxeSlotActivity extends AppCompatActivity{
             rv2.smoothScrollToPosition(position2);
             rv3.smoothScrollToPosition(position3);
 
+            /*
             gameLogic.setMyCoins(myCoins_val);
-            gameLogic.setBet(bet_val);
             jackpot.setText(gameLogic.getJackpot());
             myCoins.setText(gameLogic.getMyCoins());
-
+*/
         }
     }
 
