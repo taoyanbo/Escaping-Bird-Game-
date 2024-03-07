@@ -143,19 +143,8 @@ public class DeluxeSlotActivity extends AppCompatActivity{
         ((WindowManager) getSystemService(Context.WINDOW_SERVICE)).getDefaultDisplay().getMetrics(metrics);
         int densityDpi = metrics.densityDpi;
 
-        //Toast.makeText(MainActivity.this, "densityDPI:" + densityDpi, Toast.LENGTH_SHORT).show();
-        if (densityDpi == 320) {
-            setContentView(R.layout.activity_main_320);
-            ImageView info = (ImageView)findViewById(R.id.info);
-            info.setOnClickListener(new View.OnClickListener() {
-                @Override
-                public void onClick(View v) {
-                    ShowInfo();
-                }
-            });
-        }else if (densityDpi == 560) {
-            setContentView(R.layout.activity_main_560);
-        }else if (densityDpi == 640) {
+       // Toast.makeText(DeluxeSlotActivity.this, "densityDPI:" + densityDpi, Toast.LENGTH_SHORT).show();
+        if (densityDpi >= 640) {
             setContentView(R.layout.activity_main_480);
             ImageView info = (ImageView)findViewById(R.id.info);
             info.setOnClickListener(new View.OnClickListener() {
@@ -164,7 +153,19 @@ public class DeluxeSlotActivity extends AppCompatActivity{
                     ShowInfo();
                 }
             });
-        }else {
+        }else if (densityDpi >= 560) {
+            setContentView(R.layout.activity_main_560);
+        }
+        else if (densityDpi >= 320) {
+            setContentView(R.layout.activity_main_320);
+            ImageView info = (ImageView)findViewById(R.id.info);
+            info.setOnClickListener(new View.OnClickListener() {
+                @Override
+                public void onClick(View v) {
+                    ShowInfo();
+                }
+            });
+        } else {
             setContentView(R.layout.activity_slots);
         }
 
