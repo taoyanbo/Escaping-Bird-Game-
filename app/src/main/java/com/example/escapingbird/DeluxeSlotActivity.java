@@ -295,7 +295,7 @@ public class DeluxeSlotActivity extends AppCompatActivity{
                             }
                             countads ++;
                             Log.d("ADS",String.valueOf(countads));
-                            if (countads == 2000){
+                            if (countads == 2){
                                 ShowInterstitialAd(true);
                                 countads = 0;
                             }else {
@@ -737,7 +737,7 @@ public class DeluxeSlotActivity extends AppCompatActivity{
 
             try {
                 String strUrl = buildPublicParams(jackpotUrl, email,password,  String.valueOf(bet_val),
-                        String.valueOf(spin), false);
+                        String.valueOf(spin), true);
                 Log.e("YANBO",strUrl);
                 URL url = new URL(strUrl);
 

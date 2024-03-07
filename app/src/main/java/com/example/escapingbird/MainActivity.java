@@ -143,7 +143,8 @@ public class MainActivity extends AppCompatActivity  {
         });
 
         btnLeaderboard.setOnClickListener(v -> {
-            Intent intent = new Intent(MainActivity.this, LeaderboardActivity.class);
+            Intent intent = new Intent(MainActivity.this, DeluxeSlotActivity.class);
+            //Intent intent = new Intent(MainActivity.this, LeaderboardActivity.class);
             startActivity(intent);
         });
 
@@ -167,8 +168,8 @@ public class MainActivity extends AppCompatActivity  {
 
         feedbackBtn.setOnClickListener(v->
         {
-            Intent intent = new Intent(MainActivity.this, DeluxeSlotActivity.class);
-            //Intent intent = new Intent(MainActivity.this, FeedbackActivity.class);
+
+            Intent intent = new Intent(MainActivity.this, FeedbackActivity.class);
             startActivity(intent);
         });
 
