@@ -543,7 +543,7 @@ public class GameOverActivity extends AppCompatActivity  {
         }, error -> {
             //This code is executed if there is an error.
             Toast.makeText(getApplicationContext(), "error: " + error.getMessage(), Toast.LENGTH_LONG).show();
-            closeProgressBar();
+            //closeProgressBar();
         }) {
             protected Map<String, String> getParams() {
                 Map<String, String> MyData = new HashMap<>();
