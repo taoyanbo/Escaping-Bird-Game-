@@ -325,6 +325,11 @@ public class DeluxeSlotActivity extends AppCompatActivity{
         spinButton.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
+                bet_val = Integer.valueOf(gameLogic.getBet());
+                if (myCoins_val < bet_val) {
+                    Toast.makeText(DeluxeSlotActivity.this, "Your coin is not enough to play the game.", Toast.LENGTH_SHORT).show();
+                    return;
+                }
                 if(playsound == 1){
                 mp.start();
                 }
@@ -381,6 +386,14 @@ public class DeluxeSlotActivity extends AppCompatActivity{
         });
     }
 
+    @Override
+    public void onBackPressed() {
+        // Set the result and finish the activity
+        Intent resultIntent = new Intent();
+        resultIntent.putExtra("result_key", String.valueOf(myCoins_val));
+        setResult(RESULT_OK, resultIntent);
+        finish();
+    }
     private void getJackpotPoints()
     {
         //here to get JackPot Points.
@@ -403,6 +416,7 @@ public class DeluxeSlotActivity extends AppCompatActivity{
             String bet = pref.getString("bet","");
             if (bet.isEmpty())
                 bet = "10";
+            gameLogic.setBet(10);
            // String jackpot = pref.getString("jackpot","");
             //Log.d("COINS",coins);
             myCoins_val = Constants.totalPoints;//Integer.valueOf(coins);
@@ -416,10 +430,11 @@ public class DeluxeSlotActivity extends AppCompatActivity{
 
 
     private void updateText() {
-            jackpot.setText(gameLogic.getJackpot());
-            myCoins.setText(gameLogic.getMyCoins());
-            bet.setText(gameLogic.getBet());
+        jackpot.setText(gameLogic.getJackpot());
+        myCoins.setText(gameLogic.getMyCoins());
 
+        bet.setText(gameLogic.getBet());
+        bet_val = Integer.valueOf(gameLogic.getBet());
         SharedPreferences.Editor editor = pref.edit();
         editor.putString("coins",gameLogic.getMyCoins());
         editor.putString("bet",gameLogic.getBet());
@@ -737,7 +752,7 @@ public class DeluxeSlotActivity extends AppCompatActivity{
         protected String doInBackground(String... arg0) {
 
             try {
-                String strUrl = buildPublicParams(jackpotUrl, email,password,  String.valueOf(bet_val),
+                String strUrl = buildPublicParams(jackpotUrl, email,password,  gameLogic.getBet(),
                         String.valueOf(spin), true);
                 Log.e("YANBO",strUrl);
                 URL url = new URL(strUrl);
@@ -801,6 +816,7 @@ public class DeluxeSlotActivity extends AppCompatActivity{
                 jackpot_val = Integer.parseInt(matcher3.group(1));
                 prize_val = Integer.parseInt(matcher2.group(1));
                 gameLogic.setJackpot(jackpot_val);
+                gameLogic.setPrize(prize_val);
             }
 
 

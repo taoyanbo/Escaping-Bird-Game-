@@ -147,15 +147,15 @@ public class Game_Logic {
 
     public void betUp() {
         if (bet < 100) {
-            bet += 5;
-            myCoins -= 5;
+            bet += 10;
+            //myCoins -= 5;
         }
     }
 
     public void betDown() {
-        if (bet > 5) {
-            bet -= 5;
-            myCoins += 5;
+        if (bet > 10) {
+            bet -= 10;
+            //myCoins += 5;
         }
     }
 

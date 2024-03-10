@@ -3,6 +3,10 @@ package com.example.escapingbird;
 import static com.example.escapingbird.Config.adsNetwork;
 import static com.example.escapingbird.Config.userProfile;
 
+import androidx.activity.result.ActivityResult;
+import androidx.activity.result.ActivityResultCallback;
+import androidx.activity.result.ActivityResultLauncher;
+import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.annotation.NonNull;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.app.ActivityCompat;
@@ -85,7 +89,8 @@ public class MainActivity extends AppCompatActivity  {
     String email ,password;
     SharedPreferences prefs;
   //  private InterstitialAd mInterstitialAd;
-
+    private ActivityResultLauncher<Intent> activityLauncher;
+    private static final int REQUEST_CODE = 1;
     MediationManager adManager;
     UpdateManager mUpdateManager;
     @Override
@@ -119,8 +124,28 @@ public class MainActivity extends AppCompatActivity  {
                     100);
         }
 
-       // createBanner(adManager);
-       // createInterstitial(adManager);
+        // Initialize ActivityResultLauncher
+        activityLauncher = registerForActivityResult(
+                new ActivityResultContracts.StartActivityForResult(),
+                new ActivityResultCallback<ActivityResult>() {
+                    @Override
+                    public void onActivityResult(ActivityResult result) {
+                        if (result.getResultCode() == RESULT_OK) {
+                            Intent data = result.getData();
+                            if (data != null) {
+                                String resultValue = data.getStringExtra("result_key");
+                                // Do something with the resultValue
+                                pointsTxt.setText(resultValue);
+                                try {
+                                    Constants.totalPoints = Integer.valueOf(resultValue);
+
+                                } catch (NumberFormatException e) {
+                                    System.out.println("Invalid integer input");
+                                }
+                            }
+                        }
+                    }
+                });
 
 
         prefs = getSharedPreferences("User", Context.MODE_PRIVATE);
@@ -145,7 +170,8 @@ public class MainActivity extends AppCompatActivity  {
         btnLeaderboard.setOnClickListener(v -> {
             Intent intent = new Intent(MainActivity.this, DeluxeSlotActivity.class);
             //Intent intent = new Intent(MainActivity.this, LeaderboardActivity.class);
-            startActivity(intent);
+            //startActivity(intent);
+            activityLauncher.launch(intent);
         });
 
         withdrawalBtn.setOnClickListener(v->
