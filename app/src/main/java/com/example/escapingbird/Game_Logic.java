@@ -42,7 +42,11 @@ public class Game_Logic {
 
     private Context context;
 
-    private int[] slots = {1, 1, 1};
+    private int[] slots = {1, 2, 3};
+
+    static int jackpotWinCount = 0;
+
+    SecureRandom secureRandom = null;
 
     public static int generateRandomNumber(SecureRandom secureRandom, int min, int max) {
         return secureRandom.nextInt(max - min + 1) + min;
@@ -60,24 +64,40 @@ public class Game_Logic {
     public int getSpinResults() {
        // prize = 0;
         int spin = 0;
-        SecureRandom secureRandom;
-        try {
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-                secureRandom = SecureRandom.getInstanceStrong();
-            }else {
-                secureRandom = new SecureRandom();
-                secureRandom.setSeed(System.currentTimeMillis());
+
+        if (secureRandom == null) {
+            try {
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                    secureRandom = SecureRandom.getInstanceStrong();
+                } else {
+                    secureRandom = new SecureRandom();
+                    secureRandom.setSeed(System.currentTimeMillis());
+                }
+            } catch (NoSuchAlgorithmException e) {
+                // Handle exception appropriately
+                e.printStackTrace();
+                return 0;
             }
-        } catch (NoSuchAlgorithmException e) {
-            // Handle exception appropriately
-            e.printStackTrace();
-            return 0;
+        }else {
+
+            for (int i = 0; i < slots.length; i++) {
+                slots[i] = generateRandomNumber(secureRandom, 1, 7);//getRandomInt();
+            }
         }
 
-        for (int i = 0; i < slots.length; i++) {
-            slots[i] =  generateRandomNumber(secureRandom, 1, 7);//getRandomInt();
-        }
+        if (slots[0] == 7 && slots[1] == 7 && slots[2] == 7) {
+            //
+            jackpotWinCount++;
+            if (jackpotWinCount %9 == 0) {
 
+            }else {
+                for (int i = 0; i < slots.length; i++) {
+                    slots[i] =  generateRandomNumber(secureRandom, 1, 7);//getRandomInt();
+                }
+            }
+
+            if (jackpotWinCount == 1000 )  jackpotWinCount = 0;
+        }
         //here to send result to server..
 
         //myCoins -= bet;

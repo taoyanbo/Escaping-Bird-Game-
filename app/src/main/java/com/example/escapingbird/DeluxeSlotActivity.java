@@ -288,7 +288,8 @@ public class DeluxeSlotActivity extends AppCompatActivity{
                         gameLogic.setMyCoins(myCoins_val);
                         jackpot.setText(gameLogic.getJackpot());
                         myCoins.setText(gameLogic.getMyCoins());
-
+                        spinButton.setBackground(getResources().getDrawable(R.drawable.spin));
+                        spinButton.setEnabled(true);
                         updateText();
                         if (gameLogic.getHasWon()) {
                             if(playsound == 1){
@@ -330,6 +331,10 @@ public class DeluxeSlotActivity extends AppCompatActivity{
                     Toast.makeText(DeluxeSlotActivity.this, "Your coin is not enough to play the game.", Toast.LENGTH_SHORT).show();
                     return;
                 }
+
+                spinButton.setEnabled(false);
+                spinButton.setBackground(getResources().getDrawable(R.drawable.spin_disabled));
+
                 if(playsound == 1){
                 mp.start();
                 }
@@ -788,9 +793,14 @@ public class DeluxeSlotActivity extends AppCompatActivity{
                     return sb.toString();
                 } else {
                     Log.e("YANBO", new String("false : " + responseCode));
+                    spinButton.setBackground(getResources().getDrawable(R.drawable.spin));
+
+                    spinButton.setEnabled(true);
                     return new String("false : " + responseCode);
                 }
             } catch (Exception e) {
+                spinButton.setBackground(getResources().getDrawable(R.drawable.spin));
+                spinButton.setEnabled(true);
                 Log.e("YANBO", e.getMessage());
                 return new String("Exception: " + e.getMessage());
             }
@@ -828,11 +838,6 @@ public class DeluxeSlotActivity extends AppCompatActivity{
             rv2.smoothScrollToPosition(position2);
             rv3.smoothScrollToPosition(position3);
 
-            /*
-            gameLogic.setMyCoins(myCoins_val);
-            jackpot.setText(gameLogic.getJackpot());
-            myCoins.setText(gameLogic.getMyCoins());
-*/
         }
     }
 
