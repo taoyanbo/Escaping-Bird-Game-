@@ -78,12 +78,12 @@ public class Game_Logic {
                 e.printStackTrace();
                 return 0;
             }
-        }else {
-
-            for (int i = 0; i < slots.length; i++) {
-                slots[i] = generateRandomNumber(secureRandom, 1, 7);//getRandomInt();
-            }
         }
+
+        for (int i = 0; i < slots.length; i++) {
+        	slots[i] = generateRandomNumber(secureRandom, 1, 7);//getRandomInt();
+        }
+        
 
         if (slots[0] == 7 && slots[1] == 7 && slots[2] == 7) {
             //
