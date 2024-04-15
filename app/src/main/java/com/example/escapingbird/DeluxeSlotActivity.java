@@ -108,7 +108,7 @@ public class DeluxeSlotActivity extends AppCompatActivity{
     int myCoins_val;
     int bet_val;
     int jackpot_val;
-
+    int jackpot_count_val;
     int prize_val;
     int spin;
 
@@ -197,14 +197,18 @@ public class DeluxeSlotActivity extends AppCompatActivity{
         if (firstRun) {
             playmusic = 1;
             playsound = 1;
+
             SharedPreferences.Editor editor = pref.edit();
             editor.putBoolean("firstRun", false);
+            jackpot_count_val = 0;
+            editor.putInt("JackpotCount", 0);
+
             editor.apply();
         } else {
             playmusic= pref.getInt("music", 1);
             playsound = pref.getInt("sound", 1);
             checkmusic();
-
+            jackpot_count_val = pref.getInt("JackpotCount", 0);
         }
 
         Log.d("MUSIC",String.valueOf(playmusic));
@@ -213,6 +217,7 @@ public class DeluxeSlotActivity extends AppCompatActivity{
 
         //Initializations
         gameLogic = new Game_Logic();
+        gameLogic.setMainActivity(this);
         settingsButton = findViewById(R.id.settings);
         spinButton = findViewById(R.id.spinButton);
         plusButton = findViewById(R.id.plusButton);
@@ -247,7 +252,7 @@ public class DeluxeSlotActivity extends AppCompatActivity{
         rv1.scrollToPosition(position1);
         rv2.scrollToPosition(position2);
         rv3.scrollToPosition(position3);
-
+        gameLogic.setJackpotWinCount(jackpot_count_val);
         setText();
         updateText();
         getJackpotPoints();
@@ -916,6 +921,12 @@ public class DeluxeSlotActivity extends AppCompatActivity{
         }
     }
 
+    public  void saveJackpotWinCount(int count) {
+        SharedPreferences.Editor editor = pref.edit();
+        jackpot_count_val = count;
+        editor.putInt("JackpotCount", count);
+        editor.apply();
+    }
 }
 
 

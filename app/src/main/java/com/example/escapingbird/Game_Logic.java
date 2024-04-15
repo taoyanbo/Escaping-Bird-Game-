@@ -46,6 +46,7 @@ public class Game_Logic {
 
     static int jackpotWinCount = 0;
 
+    DeluxeSlotActivity slotActivity ;
     SecureRandom secureRandom = null;
 
     public static int generateRandomNumber(SecureRandom secureRandom, int min, int max) {
@@ -97,6 +98,7 @@ public class Game_Logic {
             }
 
             if (jackpotWinCount == 1000 )  jackpotWinCount = 0;
+            slotActivity.saveJackpotWinCount(jackpotWinCount);
         }
         //here to send result to server..
 
@@ -211,4 +213,16 @@ public class Game_Logic {
     public String getPrize() {
         return Integer.toString(prize);
     }
+
+    public void setJackpotWinCount(int count) {
+        jackpotWinCount = count;
+    }
+
+    public int getJackpotWinCount() {
+        return jackpotWinCount;
+    }
+    public void setMainActivity(DeluxeSlotActivity mainActivity) {
+        this.slotActivity = mainActivity;
+    }
+
 }
