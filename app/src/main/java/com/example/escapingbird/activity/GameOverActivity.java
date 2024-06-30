@@ -148,7 +148,7 @@ public class GameOverActivity extends AppCompatActivity  {
           //  }
         });
 
-        checkAchievements();
+       // checkAchievements();
 
        // Tools.openProgressBar(GameOverActivity.this);
 
@@ -603,11 +603,11 @@ public class GameOverActivity extends AppCompatActivity  {
             }
         };
 
-        if (adManager.isInterstitialReady())
-            adManager.showInterstitial(this, contentCallback);
-        else {
+      //  if (adManager.isInterstitialReady())
+       //     adManager.showInterstitial(this, contentCallback);
+     //   else {
             Tools.goToActivity(getApplicationContext(), MainActivity.class);
-        }
+      //  }
     }
 
 
