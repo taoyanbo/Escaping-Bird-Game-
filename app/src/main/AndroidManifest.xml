@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools"
-    package="com.example.cashbird"
+    package="com.freeapp.cashbird"
     android:installLocation="auto">
 
     <uses-permission android:name="android.permission.INTERNET" />
@@ -11,7 +11,7 @@
     <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
 
     <application
-        android:name="com.example.cashbird.App"
+        android:name="com.freeapp.cashbird.App"
         android:allowBackup="true"
         android:dataExtractionRules="@xml/data_extraction_rules"
         android:fullBackupContent="@xml/backup_rules"
@@ -23,44 +23,44 @@
         android:networkSecurityConfig="@xml/network_security_config"
         tools:targetApi="31">
         <activity
-            android:name="com.example.cashbird.activity.LeaderboardActivity"
+            android:name="com.freeapp.cashbird.activity.LeaderboardActivity"
             android:exported="false"
-            android:parentActivityName="com.example.cashbird.MainActivity"/>
+            android:parentActivityName="com.freeapp.cashbird.MainActivity"/>
         <activity
-            android:name="com.example.cashbird.activity.FeedbackActivity"
+            android:name="com.freeapp.cashbird.activity.FeedbackActivity"
             android:exported="false"
-            android:parentActivityName="com.example.cashbird.MainActivity"/>
+            android:parentActivityName="com.freeapp.cashbird.MainActivity"/>
         <activity
-            android:name="com.example.cashbird.activity.AchievementsActivity"
+            android:name="com.freeapp.cashbird.activity.AchievementsActivity"
             android:exported="false"
-            android:parentActivityName="com.example.cashbird.MainActivity"/>
+            android:parentActivityName="com.freeapp.cashbird.MainActivity"/>
         <activity
-            android:name="com.example.cashbird.activity.LatestWithActivity"
+            android:name="com.freeapp.cashbird.activity.LatestWithActivity"
             android:exported="false"
-            android:parentActivityName="com.example.cashbird.MainActivity"/>
+            android:parentActivityName="com.freeapp.cashbird.MainActivity"/>
         <activity
-            android:name="com.example.cashbird.activity.MyWalletActivity"
+            android:name="com.freeapp.cashbird.activity.MyWalletActivity"
             android:exported="false"
-            android:parentActivityName="com.example.cashbird.MainActivity"/>
+            android:parentActivityName="com.freeapp.cashbird.MainActivity"/>
         <activity
-            android:name="com.example.cashbird.activity.AboutActivity"
+            android:name="com.freeapp.cashbird.activity.AboutActivity"
             android:exported="false"
-            android:parentActivityName="com.example.cashbird.MainActivity"/>
+            android:parentActivityName="com.freeapp.cashbird.MainActivity"/>
         <activity
-            android:name="com.example.cashbird.activity.SignUpActivity"
+            android:name="com.freeapp.cashbird.activity.SignUpActivity"
             android:exported="false" />
         <activity
-            android:name="com.example.cashbird.activity.LoginActivity"
+            android:name="com.freeapp.cashbird.activity.LoginActivity"
             android:exported="false" />
         <activity
-            android:name="com.example.cashbird.activity.WelcomeActivity"
+            android:name="com.freeapp.cashbird.activity.WelcomeActivity"
             android:exported="false" />
         <activity
-            android:name="com.example.cashbird.activity.GameActivity"
+            android:name="com.freeapp.cashbird.activity.GameActivity"
             android:exported="false"
             android:screenOrientation="nosensor" />
         <activity
-            android:name="com.example.cashbird.activity.SplashActivity"
+            android:name="com.freeapp.cashbird.activity.SplashActivity"
             android:exported="true"
             android:screenOrientation="nosensor">
             <intent-filter>
@@ -70,15 +70,15 @@
             </intent-filter>
         </activity>
         <activity
-            android:name="com.example.cashbird.MainActivity"
+            android:name="com.freeapp.cashbird.MainActivity"
             android:exported="false"
             android:screenOrientation="nosensor" />
         <activity
-            android:name="com.example.cashbird.DeluxeSlotActivity"
+            android:name="com.freeapp.cashbird.DeluxeSlotActivity"
             android:exported="false" />
 
         <activity
-            android:name="com.example.cashbird.activity.GameOverActivity"
+            android:name="com.freeapp.cashbird.activity.GameOverActivity"
             android:exported="false"
             android:screenOrientation="nosensor" />
 
