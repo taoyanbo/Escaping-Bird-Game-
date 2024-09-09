@@ -21,5 +21,5 @@
 #-renamesourcefileattribute SourceFile
 
 # kkep the Model class
--keep class com.example.escapingbird.model.leaderboardAdapterModel { *; }
--keep class com.example.escapingbird.model.PayListModel { *; }
+-keep class com.example.cashbird.model.leaderboardAdapterModel { *; }
+-keep class com.example.cashbird.model.PayListModel { *; }

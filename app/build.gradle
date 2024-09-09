@@ -10,9 +10,9 @@ android {
     compileSdk 33
 
     defaultConfig {
-        applicationId "com.freeapp.escapingbird"
+        applicationId "com.freeapp.cashbird"
         minSdk 21
-        targetSdk 33
+        targetSdk 34
         versionCode 21
         versionName "2.1.0"
         multiDexEnabled true
@@ -56,8 +56,8 @@ dependencies {
     implementation "androidx.lifecycle:lifecycle-process:$lifecycle_version"
     implementation "androidx.lifecycle:lifecycle-runtime:$lifecycle_version"
     annotationProcessor "androidx.lifecycle:lifecycle-compiler:$lifecycle_version"
-    implementation("com.cleveradssolutions:cas:3.8.0")
+    implementation("com.cleveradssolutions:cas:3.9.3")
     implementation 'androidx.preference:preference:1.2.0'
-    implementation 'com.google.android.play:app-update:2.1.0'
-    implementation 'com.google.android.gms:play-services-tasks:18.2.0'
+   // implementation 'com.google.android.play:app-update:2.1.0'
+   // implementation 'com.google.android.gms:play-services-tasks:18.2.0'
 }
