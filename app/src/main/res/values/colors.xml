@@ -1,8 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <color name="colorPrimary">#2196f3</color>
+    <!--color name="colorPrimary">#2196f3</color>
     <color name="colorPrimaryDark">#2196f3</color>
-    <color name="colorAccent">#1967A5</color>
+    <color name="colorAccent">#1967A5</color-->
+    <color name="colorPrimary">#4CAF50</color> <!-- Green -->
+    <color name="colorPrimaryDark">#388E3C</color> <!-- Dark Green -->
+    <color name="colorAccent">#1E88E5</color> <!-- Cool Blue with a hint of green -->
 
     <color name="toolbar_text_color">#ffffff</color>
     <color name="color_bg">#197ece</color>
