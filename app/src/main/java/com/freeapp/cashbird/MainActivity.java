@@ -51,6 +51,7 @@ import com.freeapp.cashbird.activity.AchievementsActivity;
 import com.freeapp.cashbird.activity.FeedbackActivity;
 import com.freeapp.cashbird.activity.GameActivity;
 import com.freeapp.cashbird.activity.LatestWithActivity;
+import com.freeapp.cashbird.activity.LeaderboardActivity;
 import com.freeapp.cashbird.activity.MyWalletActivity;
 import com.freeapp.cashbird.utils.Constants;
 import com.freeapp.cashbird.utils.Tools;
@@ -149,10 +150,10 @@ public class MainActivity extends AppCompatActivity  {
         });
 
         btnLeaderboard.setOnClickListener(v -> {
-            Intent intent = new Intent(MainActivity.this, DeluxeSlotActivity.class);
-            //Intent intent = new Intent(MainActivity.this, LeaderboardActivity.class);
-            //startActivity(intent);
-            activityLauncher.launch(intent);
+           // Intent intent = new Intent(MainActivity.this, DeluxeSlotActivity.class);
+            Intent intent = new Intent(MainActivity.this, LeaderboardActivity.class);
+            startActivity(intent);
+            //activityLauncher.launch(intent);
         });
 
         withdrawalBtn.setOnClickListener(v->

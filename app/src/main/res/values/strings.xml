@@ -12,7 +12,7 @@
     <string name="toolbar_signup">Signup</string>
     <string name="toolbar_achievements">My Achievements</string>
     <string name="toolbar_myWallet">My Wallet</string>
-    <string name="toolbar_leaderboard">Cash Slots</string>
+    <string name="toolbar_leaderboard">Lead Board</string>
 
     <!-- Main Activity -->
     <string name="score">Score:</string>

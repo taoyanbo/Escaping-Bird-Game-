@@ -105,10 +105,11 @@
                         android:layout_width="140dp"
                         android:layout_height="60dp"
                         android:background="@drawable/elements_bg"
-                        android:text="@string/toolbar_leaderboard"
-                        android:textSize="15sp"
                         android:fontFamily="@font/font2"
-                        android:textColor="@color/white"/>
+                        android:text="@string/toolbar_leaderboard"
+                        android:textColor="@color/white"
+                        android:textSize="15sp"
+                        tools:visibility="visible" />
 
                     <Button
                         android:visibility="gone"
