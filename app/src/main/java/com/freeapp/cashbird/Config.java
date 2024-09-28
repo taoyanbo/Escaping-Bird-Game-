@@ -32,4 +32,5 @@ public class Config {
     public static final String appUpdate = websiteUrl + "/api/appUpdate.php";
     public static final String setUserBestScore = websiteUrl + "/api/setBestScore.php";
     public static final String userLeaderboard = websiteUrl + "/api/leaderboard.php";
+    public static final String googleSignInUrl = websiteUrl + "/api/signin.php";
 }
