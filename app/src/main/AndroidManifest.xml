@@ -61,8 +61,10 @@
             android:screenOrientation="nosensor" />
         <activity
             android:name="com.freeapp.cashbird.activity.SplashActivity"
+            android:screenOrientation="portrait"
+            android:theme="@style/Splash"
             android:exported="true"
-            android:screenOrientation="nosensor">
+            >
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
 

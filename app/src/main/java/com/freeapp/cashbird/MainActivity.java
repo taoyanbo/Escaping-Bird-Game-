@@ -380,10 +380,10 @@ public class MainActivity extends AppCompatActivity  {
 
             @Override
             public void onShowFailed(@NonNull String s) {
-                Toast.makeText(MainActivity.this, getString(R.string.no_ad_available),Toast.LENGTH_LONG).show();
-                //Intent intent = new Intent(MainActivity.this , GameActivity.class);
-               // startActivity(intent);
-                //finish();
+                //Toast.makeText(MainActivity.this, getString(R.string.no_ad_available),Toast.LENGTH_LONG).show();
+                Intent intent = new Intent(MainActivity.this , GameActivity.class);
+                startActivity(intent);
+                finish();
             }
 
             @Override
