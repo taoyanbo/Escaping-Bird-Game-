@@ -43,6 +43,7 @@ import com.cleversolutions.ads.MediationManager;
 import com.cleversolutions.ads.android.CASBannerView;
 import com.freeapp.cashbird.App;
 import com.freeapp.cashbird.BuildConfig;
+import com.freeapp.cashbird.Interface.DisconnectCallBack;
 import com.freeapp.cashbird.MainActivity;
 import com.freeapp.cashbird.R;
 import com.freeapp.cashbird.utils.Constants;
@@ -214,9 +215,17 @@ public class GameOverActivity extends AppCompatActivity  {
             }
         };
 
-        if (adManager.isRewardedAdReady())
-            adManager.showRewardedAd(GameOverActivity.this, callback);
-        else {
+        if (adManager.isRewardedAdReady()) {
+            CustomDialog3 customDialog3 = new CustomDialog3(this);
+            customDialog3.customDialog3(new DisconnectCallBack() {
+                @Override
+                public void onDisconnect() {
+
+                    adManager.showRewardedAd(GameOverActivity.this, callback);
+
+                }
+            });
+        }else {
            // Tools.openProgressBar(GameOverActivity.this);
 
           //  new SendRequest().execute();
