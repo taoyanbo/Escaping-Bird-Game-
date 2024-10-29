@@ -217,7 +217,9 @@ public class App extends Application implements Application.ActivityLifecycleCal
         // Your code to be executed when the onStart lifecycle event is triggered
         // This method will be called when the associated LifecycleOwner (Activity or Fragment) reaches the onStart state.
         // Show the ad (if available) when the app moves to foreground.
-        appOpenAdManager.showAdIfAvailable(currentActivity);
+        if (currentActivity != null) {
+            appOpenAdManager.showAdIfAvailable(currentActivity);
+        }
     }
 
 
