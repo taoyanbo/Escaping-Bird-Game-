@@ -41,7 +41,7 @@ public class GameView extends View {
     int points = 0; // points
 
     int showAdPoints = 0; //
-    int lift = 2; // 2 lives
+    int lift = 3; // 2 lives
     static int dWidth, dHeight; // device width and height
     Random random; // random number
     float birdX, birdY; // turtle x and y
@@ -51,7 +51,7 @@ public class GameView extends View {
     ArrayList<Explosion> explosions; // array list of explosions
 
     final int min_points = 1;
-    final int max_points = 10;
+    final int max_points = 5;
 
     boolean showingAd = false;
     @SuppressLint("HandlerLeak")
@@ -164,17 +164,17 @@ public class GameView extends View {
             }
     }
         // draw lives
-        /*
+
         if(lift == 2)
         {
             healthPaint.setColor(Color.YELLOW); // set color to yellow
         }else
-        */
+
         if(lift == 1)
         {
             healthPaint.setColor(Color.RED); // set color to red
         }
-        canvas.drawRect(dWidth - 200,30,dWidth-200+90*lift,80, healthPaint); // draw lives
+        canvas.drawRect(dWidth - 200,30,dWidth-200+60*lift,80, healthPaint); // draw lives
         canvas.drawText("" + points,20, TEXT_SIZE, textPaint); // draw points
 
         showInterstitial();
