@@ -106,18 +106,6 @@ public class LatestWithActivity extends AppCompatActivity {
                                     JSONObject jsonObject = jsonArray.getJSONObject(p);
                                     PayListModel data = gson.fromJson(String.valueOf(jsonObject), PayListModel.class);
                                     dataArrayList.add(data);
-
-                                /*
-                                Collections.sort(dataArrayList, new Comparator<PayListModel>() {
-                                    @Override
-                                    public int compare(PayListModel lhs, PayListModel rhs) {
-                                        Integer price1 = lhs.getId();
-                                        Integer price2 = rhs.getId();
-                                        return price2.compareTo(price1);
-                                    }
-                                });
-
-                                 */
                                 }
                                 mAdapter = new PayListAdapter(LatestWithActivity.this, dataArrayList);
                                 recyclerView.setAdapter(mAdapter);

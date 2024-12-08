@@ -82,6 +82,7 @@ public class GameOverActivity extends AppCompatActivity  {
    // private MaxInterstitialAd maxInterstitialAd;
    // private int retryAttempt;
     MediationManager adManager;
+    private boolean bShownRewardAd = false;
     @SuppressLint("SetTextI18n")
     @Override
     protected void onCreate(@Nullable Bundle savedInstanceState) {
@@ -132,7 +133,7 @@ public class GameOverActivity extends AppCompatActivity  {
        // Tools.openProgressBar(GameOverActivity.this);
 
 
-            showRewardsAs();
+            showRewardsAds();
 
 
 
@@ -168,7 +169,7 @@ public class GameOverActivity extends AppCompatActivity  {
         bannerView.setManager(adManager);
     }
 
-    private void showRewardsAs()
+    private void showRewardsAds()
     {
         /*
         if (mRewardedAd != null) {
@@ -189,12 +190,14 @@ public class GameOverActivity extends AppCompatActivity  {
             @Override
             public void onShown(@NonNull AdStatusHandler ad) {
                 // Called when ad is shown.
+                bShownRewardAd = true;
             }
 
             @Override
             public void onShowFailed(@NonNull String message) {
                 // Called when ad fails to show.
                 //new SendRequest().execute();
+                bShownRewardAd = false;
             }
 
             @Override
@@ -206,7 +209,9 @@ public class GameOverActivity extends AppCompatActivity  {
             public void onComplete() {
                 // Called when ad is completed
                 Log.d("Sample", "The user earned the reward.");
-                new SendRequest().execute();
+                if (bShownRewardAd){
+                    new SendRequest().execute();
+                }
             }
 
             @Override
@@ -215,6 +220,7 @@ public class GameOverActivity extends AppCompatActivity  {
             }
         };
 
+        bShownRewardAd = false;
         if (adManager.isRewardedAdReady()) {
             CustomDialog3 customDialog3 = new CustomDialog3(this);
             customDialog3.customDialog3(new DisconnectCallBack() {
@@ -262,6 +268,7 @@ public class GameOverActivity extends AppCompatActivity  {
         protected String doInBackground(String... arg0) {
 
             try {
+
                 String strUrl = buildPublicParams(userPointsUrl, email,password, String.valueOf(points),true);
                 Log.e("YANBO",strUrl);
                 URL url = new URL(strUrl);
@@ -303,6 +310,7 @@ public class GameOverActivity extends AppCompatActivity  {
                         break;
                     }
                     in.close();
+                    bShownRewardAd = false;
                     return sb.toString();
                 } else {
                     Log.e("YANBO", new String("false : " + responseCode));
